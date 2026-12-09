@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" role="img" aria-labelledby="title desc">
+  <title id="title">A C++ variable has a name, type, and value</title>
+  <desc id="desc">A variable declaration connects the name score to the type int and the value 95.</desc>
+  <defs><linearGradient id="panel" x1="0" x2="1"><stop stop-color="#1e222b"/><stop offset="1" stop-color="#252a35"/></linearGradient><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#80cbc4"/></marker></defs>
+  <rect x="2" y="2" width="896" height="246" rx="18" fill="#101216" stroke="#303744" stroke-width="2"/>
+  <rect x="54" y="78" width="205" height="94" rx="13" fill="url(#panel)" stroke="#303744"/><rect x="348" y="78" width="205" height="94" rx="13" fill="url(#panel)" stroke="#80cbc4"/><rect x="642" y="78" width="205" height="94" rx="13" fill="url(#panel)" stroke="#303744"/>
+  <path d="M265 125H337M559 125H631" stroke="#80cbc4" stroke-width="4" marker-end="url(#arrow)"/>
+  <g font-family="system-ui,sans-serif" text-anchor="middle"><text x="156" y="112" fill="#a2a9b7" font-size="14">NAME</text><text x="156" y="145" fill="#ffd866" font-family="monospace" font-size="25">score</text><text x="450" y="112" fill="#a2a9b7" font-size="14">TYPE</text><text x="450" y="145" fill="#78dce8" font-family="monospace" font-size="25">int</text><text x="744" y="112" fill="#a2a9b7" font-size="14">VALUE</text><text x="744" y="145" fill="#ab9df2" font-family="monospace" font-size="25">95</text><text x="450" y="215" fill="#fcfcfa" font-family="monospace" font-size="17">int score{95};</text></g>
+</svg>

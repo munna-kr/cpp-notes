@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" role="img" aria-labelledby="title desc">
+  <title id="title">C++ standard stream model</title>
+  <desc id="desc">Input from the user enters a C++ program through standard input. The program sends results to standard output and diagnostics to standard error.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0" x2="1"><stop stop-color="#1e222b"/><stop offset="1" stop-color="#252a35"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#80cbc4"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#82aaff"/></marker>
+  </defs>
+  <rect x="2" y="2" width="896" height="256" rx="18" fill="#101216" stroke="#303744" stroke-width="2"/>
+  <rect x="40" y="85" width="190" height="90" rx="13" fill="url(#panel)" stroke="#303744"/>
+  <rect x="355" y="70" width="210" height="120" rx="16" fill="url(#panel)" stroke="#80cbc4" stroke-width="2"/>
+  <rect x="670" y="35" width="190" height="75" rx="13" fill="url(#panel)" stroke="#303744"/>
+  <rect x="670" y="150" width="190" height="75" rx="13" fill="url(#panel)" stroke="#303744"/>
+  <path d="M235 130H345" fill="none" stroke="#80cbc4" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M570 105H650V73H660" fill="none" stroke="#80cbc4" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M570 155H650V188H660" fill="none" stroke="#82aaff" stroke-width="4" marker-end="url(#arrowBlue)"/>
+  <g fill="#e7eaf0" font-family="system-ui, sans-serif" text-anchor="middle">
+    <text x="135" y="119" font-size="16" font-weight="700">Input source</text><text x="135" y="146" font-size="19" fill="#80cbc4" font-family="monospace">std::cin</text>
+    <text x="460" y="119" font-size="17" font-weight="700">C++ program</text><text x="460" y="148" font-size="13" fill="#a2a9b7">reads · processes · writes</text>
+    <text x="765" y="64" font-size="15" font-weight="700">Normal output</text><text x="765" y="89" font-size="18" fill="#80cbc4" font-family="monospace">std::cout</text>
+    <text x="765" y="179" font-size="15" font-weight="700">Diagnostics</text><text x="765" y="204" font-size="18" fill="#82aaff" font-family="monospace">std::cerr</text>
+  </g>
+</svg>

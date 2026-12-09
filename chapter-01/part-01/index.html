@@ -1,0 +1,1546 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Complete C++ Chapter 01 lecture notes: introduction, history, compiler pipeline, GCC, source files, namespaces, errors and practical lab.">
+  <title>C++ Chapter 01 — Introduction to C++</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark">C++</span>
+      <div>
+        <strong>C++ Learning Notes</strong>
+        <small>Modern C++23 · GCC · Ubuntu</small>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a class="header-button home-button" href="../../index.html" aria-label="Return to course homepage">⌂ Home</a>
+      <button id="themeToggle" class="header-button" type="button">☀ Light</button>
+      <button id="printButton" class="header-button" type="button">Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="page-layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-heading">CHAPTER 01</div>
+      <h2>Introduction to C++</h2>
+      <p class="sidebar-description">Learn the language, tools and compilation process.</p>
+
+      <nav id="chapterNav">
+        <a href="#overview">01 · Overview</a>
+        <a href="#what-is-cpp">02 · What is C++?</a>
+        <a href="#history">03 · History and evolution</a>
+        <a href="#characteristics">04 · Characteristics</a>
+        <a href="#applications">05 · Applications</a>
+        <a href="#toolchain">06 · Compiler toolchain</a>
+        <a href="#pipeline">07 · Compilation pipeline</a>
+        <a href="#gcc">08 · GCC and G++</a>
+        <a href="#commands">09 · Compiler commands</a>
+        <a href="#files">10 · Source and header files</a>
+        <a href="#translation-unit">11 · Translation units</a>
+        <a href="#program-structure">12 · Program structure</a>
+        <a href="#namespaces">13 · Namespaces</a>
+        <a href="#errors">14 · Errors and warnings</a>
+        <a href="#lab">15 · Practical lab</a>
+        <a href="#exercises">16 · Exercises</a>
+        <a href="#debugging">17 · Debugging exercise</a>
+        <a href="#revision">18 · Revision notes</a>
+        <a href="#quiz">19 · Quick quiz</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>Study progress</span>
+        <div class="progress-track">
+          <div id="sidebarProgress"></div>
+        </div>
+        <small id="progressText">0% completed</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <section class="hero" id="overview">
+        <div class="hero-label">CHAPTER 01 — INTRODUCTION TO C++</div>
+        <h1>Introduction to <span>C++</span></h1>
+        <p class="hero-description">
+          Understand what C++ is, how it evolved, how a C++ program is
+          transformed into an executable, and how to work with the GCC
+          compiler toolchain.
+        </p>
+        <div class="hero-meta">
+          <span>📘 Beginner foundation</span>
+          <span>⚙ GCC</span>
+          <span>🚀 C++23</span>
+          <span>🐧 Ubuntu</span>
+        </div>
+        <img
+          class="hero-image"
+          src="images/cpp-programming-overview.png"
+          alt="C++ programming image"
+          loading="lazy">
+        <p class="image-caption">
+         image: a visual of C++
+        </p>
+      </section>
+
+      <section class="content-section" id="what-is-cpp">
+        <div class="section-number">01</div>
+        <h2>What is C++?</h2>
+
+        <p>
+          C++ is a general-purpose programming language designed to give
+          programmers control over both high-level program structure and
+          low-level system resources.
+        </p>
+
+        <p>
+          It is commonly used for applications where performance, resource
+          control, reliability and flexibility are important.
+        </p>
+
+        <div class="info-card">
+          <h3>Important definition</h3>
+          <p>
+            C++ is a statically typed, compiled, general-purpose,
+            multi-paradigm programming language. It supports procedural,
+            object-oriented and generic programming, among other styles.
+          </p>
+        </div>
+
+        <h3>Understanding the terminology</h3>
+
+        <div class="term-grid">
+          <article class="term-card">
+            <h4>General-purpose</h4>
+            <p>
+              C++ is not limited to one specific kind of application.
+              It can be used for games, operating-system components,
+              desktop software, embedded software and more.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <h4>Statically typed</h4>
+            <p>
+              Types are checked according to the language's compile-time
+              rules. For example, assigning a string directly to an
+              ordinary integer variable is not permitted.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <h4>Compiled</h4>
+            <p>
+              C++ source code is processed by a toolchain to produce
+              machine code and, usually, an executable program.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <h4>Multi-paradigm</h4>
+            <p>
+              C++ supports different programming approaches, including
+              procedural, object-oriented and generic programming.
+            </p>
+          </article>
+        </div>
+
+        <h3>A simple C++ program</h3>
+
+        <pre><code>#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Hello, C++!" &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+
+        <p><strong>Line-by-line explanation:</strong></p>
+        <ol>
+          <li>
+            <code>#include &lt;iostream&gt;</code> makes the declarations
+            for standard input and output streams available.
+          </li>
+          <li>
+            <code>int main()</code> defines the program's main function.
+            Execution of a hosted C++ program begins at <code>main</code>.
+          </li>
+          <li>
+            <code>std::cout</code> is the standard output stream.
+          </li>
+          <li>
+            <code>&lt;&lt;</code> is the stream insertion operator in
+            this context.
+          </li>
+          <li>
+            <code>'\n'</code> inserts a newline character.
+          </li>
+          <li>
+            <code>return 0;</code> indicates successful termination
+            from <code>main</code>.
+          </li>
+        </ol>
+
+        <div class="note-card">
+          <strong>Remember:</strong>
+          C++ is not simply "C with classes". It has its own language rules,
+          standard library, type system, object model and evolving standards.
+        </div>
+      </section>
+
+      <section class="content-section" id="history">
+        <div class="section-number">02</div>
+        <h2>History and evolution of C++</h2>
+
+        <p>
+          C++ originated from work by Bjarne Stroustrup at Bell Labs.
+          The original project began in 1979 under the name
+          <strong>C with Classes</strong>. The name C++ was adopted in 1983.
+        </p>
+
+       <!-- <img
+          class="content-image"
+          src="images/cpp-creator.png"
+          width="50"
+          height="50"
+          alt="creator of c++"
+          loading="lazy">
+        <p class="image-caption">
+          Suggested image:bjarne stroustrup image.
+        </p>-->
+
+        <h3>Major milestones</h3>
+
+        <div class="timeline">
+          <article class="timeline-item">
+            <span class="timeline-year">1979</span>
+            <div>
+              <h4>C with Classes</h4>
+              <p>
+                Bjarne Stroustrup began developing C with Classes,
+                combining ideas from Simula with the practical strengths
+                of C.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">1983</span>
+            <div>
+              <h4>The name C++</h4>
+              <p>
+                The language was renamed C++. The name uses the C
+                increment operator as a reference to an evolution of C.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">1985</span>
+            <div>
+              <h4>First commercial release</h4>
+              <p>
+                The first commercial release of C++ became available.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">1998</span>
+            <div>
+              <h4>C++98</h4>
+              <p>
+                The first ISO standard for C++ was published.
+                It standardized the language and its standard library.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">2003</span>
+            <div>
+              <h4>C++03</h4>
+              <p>
+                A revision that primarily corrected defects and
+                clarified parts of C++98.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">2011</span>
+            <div>
+              <h4>C++11</h4>
+              <p>
+                A major modernization: auto, nullptr, move semantics,
+                lambdas, range-based for loops, smart pointers and
+                concurrency support.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">2014</span>
+            <div>
+              <h4>C++14</h4>
+              <p>
+                A refinement of C++11, including generic lambdas,
+                relaxed constexpr rules and other improvements.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">2017</span>
+            <div>
+              <h4>C++17</h4>
+              <p>
+                Added features such as structured bindings,
+                std::optional, std::variant, std::string_view
+                and if constexpr.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">2020</span>
+            <div>
+              <h4>C++20</h4>
+              <p>
+                A major release featuring concepts, ranges, coroutines,
+                modules and three-way comparison.
+              </p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-year">2023</span>
+            <div>
+              <h4>C++23</h4>
+              <p>
+                Further improvements, including std::expected,
+                std::print, std::println and additional library
+                and language facilities.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="note-card">
+          <strong>Important distinction:</strong>
+          A standard's publication does not mean every compiler immediately
+          implements every feature. Compiler and standard-library support
+          can vary by version.
+        </div>
+      </section>
+
+      <section class="content-section" id="characteristics">
+        <div class="section-number">03</div>
+        <h2>Important characteristics of C++</h2>
+
+        <h3>1. Static type system</h3>
+        <p>
+          Variables and expressions have types. The compiler checks many
+          type-related rules before the program runs.
+        </p>
+
+        <pre><code>int age = 25;
+double price = 99.50;
+char grade = 'A';</code></pre>
+
+        <p>
+          The type of a variable determines which operations are valid,
+          how values are represented and how much storage is generally
+          required.
+        </p>
+
+        <h3>2. Direct resource control</h3>
+        <p>
+          C++ provides facilities for controlling object lifetimes,
+          memory allocation and other resources. This power also means
+          programmers must understand ownership and lifetime rules.
+        </p>
+
+        <h3>3. Abstraction</h3>
+        <p>
+          C++ allows programmers to build higher-level abstractions
+          without necessarily giving up performance. Classes,
+          templates and standard-library types are examples.
+        </p>
+
+        <h3>4. Portability</h3>
+        <p>
+          Standard C++ programs can often be compiled on different
+          operating systems and architectures. Portability still
+          depends on avoiding platform-specific assumptions and
+          implementation-specific behavior.
+        </p>
+
+        <h3>5. Performance</h3>
+        <p>
+          C++ gives programmers tools to write efficient programs.
+          However, using C++ does not automatically make a program fast.
+          Algorithm choice, memory access, compiler optimization and
+          program design matter.
+        </p>
+      </section>
+
+      <section class="content-section" id="applications">
+        <div class="section-number">04</div>
+        <h2>Where is C++ used?</h2>
+
+        <p>
+          C++ is used in many areas where control, performance or
+          compatibility with existing native code is important.
+        </p>
+
+        <div class="application-grid">
+          <article class="application-card">
+            <div class="application-icon">🎮</div>
+            <h3>Game development</h3>
+            <p>Game engines, rendering systems and performance-sensitive gameplay code.</p>
+          </article>
+
+          <article class="application-card">
+            <div class="application-icon">💻</div>
+            <h3>Operating systems</h3>
+            <p>System components, utilities, drivers and low-level software.</p>
+          </article>
+
+          <article class="application-card">
+            <div class="application-icon">🌐</div>
+            <h3>Browsers</h3>
+            <p>Browser engines and performance-critical components.</p>
+          </article>
+
+          <article class="application-card">
+            <div class="application-icon">📈</div>
+            <h3>Finance</h3>
+            <p>Trading systems and low-latency processing systems.</p>
+          </article>
+
+          <article class="application-card">
+            <div class="application-icon">🤖</div>
+            <h3>Robotics and embedded</h3>
+            <p>Hardware-facing software and resource-constrained applications.</p>
+          </article>
+
+          <article class="application-card">
+            <div class="application-icon">🧮</div>
+            <h3>Scientific computing</h3>
+            <p>Simulation, numerical computing and high-performance applications.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="content-section" id="toolchain">
+        <div class="section-number">05</div>
+        <h2>Understanding the C++ toolchain</h2>
+
+        <p>
+          A compiler is one part of a larger toolchain. A typical
+          native C++ build involves preprocessing, compilation,
+          assembly and linking.
+        </p>
+
+        <h3>What are the main tools?</h3>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Tool</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Preprocessor</td>
+                <td>Processes directives such as #include and #define.</td>
+              </tr>
+              <tr>
+                <td>Compiler</td>
+                <td>Translates C++ source into lower-level code, commonly assembly.</td>
+              </tr>
+              <tr>
+                <td>Assembler</td>
+                <td>Converts assembly into object code.</td>
+              </tr>
+              <tr>
+                <td>Linker</td>
+                <td>Combines object files and libraries into a program or library.</td>
+              </tr>
+              <tr>
+                <td>Standard library</td>
+                <td>Provides facilities such as strings, containers and streams.</td>
+              </tr>
+              <tr>
+                <td>Build system</td>
+                <td>Automates compilation and linking for larger projects.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note-card">
+          <strong>Do not confuse:</strong>
+          GCC is a compiler collection. On Linux, <code>g++</code>
+          is commonly used as the C++ compiler driver. It invokes
+          the necessary compilation and linking tools.
+        </div>
+      </section>
+
+      <section class="content-section" id="pipeline">
+        <div class="section-number">06</div>
+        <h2>The compilation pipeline</h2>
+
+        <p>
+          Consider this source file:
+        </p>
+
+        <pre><code>// hello.cpp
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Hello, world!\n";
+    return 0;
+}</code></pre>
+
+        <img
+          class="content-image"
+          src="images/compilation-pipeline.png"
+          alt="C++ compilation pipeline from source code to executable"
+          loading="lazy">
+        <p class="image-caption">
+          Suggested image: a flow diagram showing source code, preprocessing,
+          compilation, assembly, linking and executable output.
+        </p>
+
+        <h3>Stage 1 — Preprocessing</h3>
+        <p>
+          The preprocessor handles preprocessing directives. For example,
+          <code>#include &lt;iostream&gt;</code> makes the declarations
+          from the specified header available to the translation unit.
+        </p>
+
+        <p>
+          Preprocessing also handles macros and conditional compilation.
+          The result is preprocessed source text.
+        </p>
+
+        <h3>Stage 2 — Compilation</h3>
+        <p>
+          The compiler parses the C++ program, checks language rules,
+          performs semantic analysis and translates it into lower-level
+          code. A common GCC workflow produces assembly at this stage.
+        </p>
+
+        <h3>Stage 3 — Assembly</h3>
+        <p>
+          The assembler converts assembly instructions into machine-code
+          object files. On many Linux systems these files use the
+          <code>.o</code> extension.
+        </p>
+
+        <h3>Stage 4 — Linking</h3>
+        <p>
+          The linker combines object files and required libraries.
+          It resolves references between separately compiled parts
+          of a program.
+        </p>
+
+        <h3>Stage 5 — Executable</h3>
+        <p>
+          The result is an executable program that the operating system
+          can load and run, provided the target environment supports it.
+        </p>
+
+        <div class="pipeline">
+          <div class="pipeline-step">hello.cpp<br><small>Source</small></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">Preprocessor<br><small>Expanded source</small></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">Compiler<br><small>Assembly</small></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">Assembler<br><small>Object file</small></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">Linker<br><small>Executable</small></div>
+        </div>
+
+        <h3>Why separate stages matter</h3>
+        <ul>
+          <li>
+            A preprocessing error can occur before normal C++ compilation.
+          </li>
+          <li>
+            A syntax or type error is usually diagnosed during compilation.
+          </li>
+          <li>
+            An undefined reference is commonly a linking problem.
+          </li>
+          <li>
+            A program can compile and link successfully but still have
+            a runtime or logical error.
+          </li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="gcc">
+        <div class="section-number">07</div>
+        <h2>GCC and G++ on Ubuntu</h2>
+
+        <p>
+          GCC stands for GNU Compiler Collection. It contains compilers
+          for multiple programming languages, including C and C++.
+        </p>
+
+        <p>
+          The <code>g++</code> command is the C++ compiler driver.
+          Use it for C++ programs rather than using <code>gcc</code>
+          as if it were the C++ driver.
+        </p>
+
+        <h3>Check whether G++ is installed</h3>
+
+        <pre><code>g++ --version</code></pre>
+
+        <h3>Check the compiler configuration</h3>
+
+        <pre><code>g++ -v</code></pre>
+
+        <p>
+          This displays detailed build configuration information,
+          including the target platform and enabled compiler features.
+        </p>
+
+        <h3>Check the C++ language mode</h3>
+
+        <pre><code>g++ -std=c++23 -dM -E -x c++ /dev/null | grep __cplusplus</code></pre>
+
+        <p>
+          This command asks the compiler to preprocess an empty C++
+          input and display the value of the <code>__cplusplus</code>
+          predefined macro.
+        </p>
+
+        <div class="warning-card">
+          <strong>Important:</strong>
+          Selecting <code>-std=c++23</code> requests the C++23 language
+          mode. It does not guarantee that every C++23 feature is
+          implemented by your installed compiler and standard library.
+        </div>
+
+        <h3>Compile a C++23 program</h3>
+
+        <pre><code>// hello.cpp
+#include &lt;print&gt;
+
+int main()
+{
+    std::println("Hello from C++23!");
+}</code></pre>
+
+        <p>
+          Compile it using:
+        </p>
+
+        <pre><code>g++ -std=c++23 -Wall -Wextra -Wpedantic hello.cpp -o hello</code></pre>
+
+        <p>
+          Run it:
+        </p>
+
+        <pre><code>./hello</code></pre>
+
+        <div class="note-card">
+          <strong>Library support note:</strong>
+          <code>&lt;print&gt;</code> and <code>std::println</code>
+          are C++23 library facilities. If your installed GCC
+          standard library does not provide them, use the
+          <code>&lt;iostream&gt;</code> example until your toolchain
+          supports the feature.
+        </div>
+      </section>
+
+      <section class="content-section" id="commands">
+        <div class="section-number">08</div>
+        <h2>Useful G++ compiler commands</h2>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Command / flag</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>-std=c++23</code></td>
+                <td>Request the C++23 language mode.</td>
+              </tr>
+              <tr>
+                <td><code>-Wall</code></td>
+                <td>Enable a useful group of common warnings.</td>
+              </tr>
+              <tr>
+                <td><code>-Wextra</code></td>
+                <td>Enable additional warnings.</td>
+              </tr>
+              <tr>
+                <td><code>-Wpedantic</code></td>
+                <td>Warn about certain non-standard extensions.</td>
+              </tr>
+              <tr>
+                <td><code>-g</code></td>
+                <td>Generate debugging information.</td>
+              </tr>
+              <tr>
+                <td><code>-O0</code></td>
+                <td>Disable most optimization.</td>
+              </tr>
+              <tr>
+                <td><code>-O2</code></td>
+                <td>Enable a commonly used optimization level.</td>
+              </tr>
+              <tr>
+                <td><code>-E</code></td>
+                <td>Preprocess only.</td>
+              </tr>
+              <tr>
+                <td><code>-S</code></td>
+                <td>Compile to assembly, without assembling.</td>
+              </tr>
+              <tr>
+                <td><code>-c</code></td>
+                <td>Compile or assemble to an object file, without linking.</td>
+              </tr>
+              <tr>
+                <td><code>-o</code></td>
+                <td>Specify the output filename.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Examples</h3>
+
+        <p><strong>1. Preprocess only:</strong></p>
+        <pre><code>g++ -std=c++23 -E hello.cpp -o hello.i</code></pre>
+
+        <p><strong>2. Generate assembly:</strong></p>
+        <pre><code>g++ -std=c++23 -S hello.cpp -o hello.s</code></pre>
+
+        <p><strong>3. Generate an object file:</strong></p>
+        <pre><code>g++ -std=c++23 -c hello.cpp -o hello.o</code></pre>
+
+        <p><strong>4. Compile and link:</strong></p>
+        <pre><code>g++ -std=c++23 hello.cpp -o hello</code></pre>
+
+        <p><strong>5. Compile with useful warnings and debugging information:</strong></p>
+        <pre><code>g++ -std=c++23 -Wall -Wextra -Wpedantic -g hello.cpp -o hello</code></pre>
+
+        <div class="note-card">
+          <strong>Recommended learning command:</strong>
+          Use <code>-std=c++23 -Wall -Wextra -Wpedantic -g</code>
+          while learning. Warnings can help reveal mistakes before
+          they become harder to diagnose.
+        </div>
+      </section>
+
+      <section class="content-section" id="files">
+        <div class="section-number">09</div>
+        <h2>Source files and header files</h2>
+
+        <p>
+          A small C++ program can fit in one file. As a program grows,
+          it is useful to divide declarations and implementations
+          into separate files.
+        </p>
+
+        <h3>Common file extensions</h3>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Extension</th>
+                <th>Typical purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>.cpp</code></td><td>C++ source file</td></tr>
+              <tr><td><code>.cc</code></td><td>Another common C++ source extension</td></tr>
+              <tr><td><code>.cxx</code></td><td>Another common C++ source extension</td></tr>
+              <tr><td><code>.hpp</code></td><td>Common C++ header extension</td></tr>
+              <tr><td><code>.h</code></td><td>Common header extension</td></tr>
+              <tr><td><code>.o</code></td><td>Object file on many Unix-like systems</td></tr>
+              <tr><td><code>.a</code></td><td>Static library on many Unix-like systems</td></tr>
+              <tr><td><code>.so</code></td><td>Shared library on many Unix-like systems</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <img
+          class="content-image"
+          src="images/source-header-files.png"
+          alt="Illustration showing C++ header and source files"
+          loading="lazy">
+        <p class="image-caption">
+          Suggested image: a project folder containing main.cpp, calculator.hpp and calculator.cpp.
+        </p>
+
+        <h3>What is a header file?</h3>
+        <p>
+          A header commonly contains declarations that other source files
+          need to know about. It may contain function declarations,
+          class declarations, templates, constants and other declarations.
+        </p>
+
+        <h3>What is a source file?</h3>
+        <p>
+          A source file commonly contains function definitions and
+          implementation details. It is compiled as part of a
+          translation unit.
+        </p>
+
+        <h3>Example: a three-file project</h3>
+
+        <p><strong>Project structure:</strong></p>
+
+        <pre><code>calculator-project/
+├── main.cpp
+├── calculator.cpp
+└── calculator.hpp</code></pre>
+
+        <p><strong>File 1: calculator.hpp</strong></p>
+
+        <pre><code>#ifndef CALCULATOR_HPP
+#define CALCULATOR_HPP
+
+int add(int a, int b);
+int subtract(int a, int b);
+int multiply(int a, int b);
+
+#endif</code></pre>
+
+        <p>
+          This header declares three functions. It tells code that
+          includes the header that these functions exist and describes
+          their parameter and return types.
+        </p>
+
+        <p><strong>File 2: calculator.cpp</strong></p>
+
+        <pre><code>#include "calculator.hpp"
+
+int add(int a, int b)
+{
+    return a + b;
+}
+
+int subtract(int a, int b)
+{
+    return a - b;
+}
+
+int multiply(int a, int b)
+{
+    return a * b;
+}</code></pre>
+
+        <p>
+          This source file defines the functions declared in the header.
+        </p>
+
+        <p><strong>File 3: main.cpp</strong></p>
+
+        <pre><code>#include &lt;iostream&gt;
+#include "calculator.hpp"
+
+int main()
+{
+    std::cout &lt;&lt; add(10, 5) &lt;&lt; '\n';
+    std::cout &lt;&lt; subtract(10, 5) &lt;&lt; '\n';
+    std::cout &lt;&lt; multiply(10, 5) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+
+        <h3>Compile the complete project</h3>
+
+        <pre><code>g++ -std=c++23 -Wall -Wextra -Wpedantic \
+    main.cpp calculator.cpp -o calculator</code></pre>
+
+        <p>Run the program:</p>
+
+        <pre><code>./calculator</code></pre>
+
+        <p>Expected output:</p>
+
+        <pre><code>15
+5
+50</code></pre>
+
+        <div class="warning-card">
+          <strong>Common mistake:</strong>
+          Do not normally compile a header file as if it were a separate
+          implementation file. Compile the source files that include
+          or use the declarations in the header.
+        </div>
+
+        <h3>Why use header guards?</h3>
+        <p>
+          A header may be included more than once through different
+          include paths. Header guards prevent its contents from
+          being processed repeatedly within the same translation unit.
+        </p>
+
+        <pre><code>#ifndef MY_HEADER_HPP
+#define MY_HEADER_HPP
+
+// Declarations go here.
+
+#endif</code></pre>
+
+        <p>
+          <code>#pragma once</code> is also widely supported by modern
+          compilers, but it is not an ISO C++ language feature.
+        </p>
+      </section>
+
+      <section class="content-section" id="translation-unit">
+        <div class="section-number">10</div>
+        <h2>What is a translation unit?</h2>
+
+        <p>
+          A translation unit is the source code after preprocessing.
+          More precisely, it consists of a source file together with
+          the contents included through preprocessing directives,
+          after preprocessing has taken place.
+        </p>
+
+        <img
+          class="content-image"
+          src="images/translation-unit.png"
+          alt="Diagram showing a source file and included header forming a translation unit"
+          loading="lazy">
+        <p class="image-caption">
+          Suggested image: main.cpp plus included headers becoming one preprocessed translation unit.
+        </p>
+
+        <h3>Example</h3>
+
+        <p>
+          Suppose <code>main.cpp</code> contains:
+        </p>
+
+        <pre><code>#include &lt;iostream&gt;
+#include "calculator.hpp"
+
+int main()
+{
+    std::cout &lt;&lt; add(2, 3) &lt;&lt; '\n';
+}</code></pre>
+
+        <p>
+          The preprocessor processes the included headers as part of
+          the translation unit for <code>main.cpp</code>.
+        </p>
+
+        <p>
+          If <code>calculator.cpp</code> is also compiled separately,
+          it normally forms another translation unit.
+        </p>
+
+        <div class="info-card">
+          <h3>Key distinction</h3>
+          <p>
+            A source file is a file in your project. A translation
+            unit is the result of preprocessing that source file.
+            They are related, but they are not identical concepts.
+          </p>
+        </div>
+
+        <h3>Why should you care?</h3>
+        <ul>
+          <li>It helps explain why headers are included in source files.</li>
+          <li>It helps explain separate compilation.</li>
+          <li>It is important for understanding declarations and definitions.</li>
+          <li>It becomes important when learning the One Definition Rule (ODR).</li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="program-structure">
+        <div class="section-number">11</div>
+        <h2>Basic structure of a C++ program</h2>
+
+        <pre><code>#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Welcome to C++\n";
+    return 0;
+}</code></pre>
+
+        <h3>1. Preprocessor directive</h3>
+        <pre><code>#include &lt;iostream&gt;</code></pre>
+        <p>
+          This makes the declarations from the standard input/output
+          stream header available to the translation unit.
+        </p>
+
+        <h3>2. Main function</h3>
+        <pre><code>int main()</code></pre>
+        <p>
+          In a hosted C++ program, <code>main</code> is the designated
+          entry point. Its return type is <code>int</code>.
+        </p>
+
+        <h3>3. Function body</h3>
+        <pre><code>{
+    // Statements
+}</code></pre>
+        <p>
+          Braces delimit the function body. Statements inside the body
+          are executed according to the program's control flow.
+        </p>
+
+        <h3>4. Output statement</h3>
+        <pre><code>std::cout &lt;&lt; "Welcome to C++\n";</code></pre>
+        <p>
+          This writes text to the standard output stream.
+        </p>
+
+        <h3>5. Return statement</h3>
+        <pre><code>return 0;</code></pre>
+        <p>
+          Returning zero from <code>main</code> indicates successful
+          termination. Reaching the closing brace of <code>main</code>
+          also has the effect of returning zero.
+        </p>
+      </section>
+
+      <section class="content-section" id="namespaces">
+        <div class="section-number">12</div>
+        <h2>Namespaces and the scope resolution operator</h2>
+
+        <p>
+          A namespace groups names together and helps prevent naming
+          conflicts between different parts of a program or different
+          libraries.
+        </p>
+
+        <h3>Example without namespaces</h3>
+        <p>
+          Imagine two libraries both define a function called
+          <code>print()</code>. Using both functions without a way
+          to distinguish them can create a naming conflict.
+        </p>
+
+        <h3>Example using namespaces</h3>
+
+        <pre><code>#include &lt;iostream&gt;
+
+namespace School
+{
+    void show()
+    {
+        std::cout &lt;&lt; "School namespace\n";
+    }
+}
+
+namespace College
+{
+    void show()
+    {
+        std::cout &lt;&lt; "College namespace\n";
+    }
+}
+
+int main()
+{
+    School::show();
+    College::show();
+
+    return 0;
+}</code></pre>
+
+        <img
+          class="content-image"
+          src="images/namespace-scope.png"
+          alt="Diagram illustrating namespaces and qualified names"
+          loading="lazy">
+        <p class="image-caption">
+          Suggested image: two separate namespace scopes containing functions with the same name.
+        </p>
+
+        <h3>What does :: mean?</h3>
+        <p>
+          The <code>::</code> operator is called the
+          <strong>scope resolution operator</strong>. It is used to
+          qualify a name with its namespace or another scope.
+        </p>
+
+        <pre><code>School::show();
+College::show();
+std::cout &lt;&lt; "Hello";</code></pre>
+
+        <h3>Understanding std::</h3>
+        <p>
+          <code>std</code> is the namespace used for names supplied
+          by the C++ standard library. For example:
+        </p>
+
+        <ul>
+          <li><code>std::cout</code> — standard output stream</li>
+          <li><code>std::cin</code> — standard input stream</li>
+          <li><code>std::string</code> — string type</li>
+          <li><code>std::vector</code> — dynamic array container</li>
+          <li><code>std::println</code> — formatted output facility in C++23 implementations that support it</li>
+        </ul>
+
+        <h3>Using a using-declaration</h3>
+
+        <pre><code>#include &lt;iostream&gt;
+
+using std::cout;
+
+int main()
+{
+    cout &lt;&lt; "Hello\n";
+}</code></pre>
+
+        <p>
+          A using-declaration introduces a particular name into the
+          current declarative region.
+        </p>
+
+        <h3>Why avoid using namespace std; in headers?</h3>
+
+        <pre><code>using namespace std;</code></pre>
+
+        <p>
+          A using-directive can make many names from a namespace
+          participate in unqualified name lookup. In a header, this
+          can affect every source file that includes that header.
+        </p>
+
+        <div class="warning-card">
+          <strong>Best practice:</strong>
+          Avoid <code>using namespace std;</code> in header files.
+          Prefer qualified names such as <code>std::string</code>
+          and <code>std::cout</code>, or use narrowly scoped
+          using-declarations when appropriate.
+        </div>
+      </section>
+
+      <section class="content-section" id="errors">
+        <div class="section-number">13</div>
+        <h2>Errors and warnings in C++</h2>
+
+        <p>
+          A program can fail at different stages. Learning to identify
+          the category of a problem makes debugging much easier.
+        </p>
+
+        <div class="error-grid">
+          <article class="error-card">
+            <span class="error-tag syntax">Syntax error</span>
+            <h3>Invalid grammar</h3>
+            <p>The source code does not follow C++ grammar.</p>
+            <pre><code>int main()
+{
+    int age = 20
+}</code></pre>
+            <p class="explanation">The semicolon after the declaration is missing.</p>
+          </article>
+
+          <article class="error-card">
+            <span class="error-tag type">Type error</span>
+            <h3>Invalid type operation</h3>
+            <p>An operation violates the language's type rules.</p>
+            <pre><code>int age = "twenty";</code></pre>
+            <p class="explanation">A string literal cannot be used as an ordinary integer value.</p>
+          </article>
+
+          <article class="error-card">
+            <span class="error-tag linker">Linker error</span>
+            <h3>Unresolved reference</h3>
+            <p>A required definition cannot be found during linking.</p>
+            <pre><code>int add(int, int);
+
+int main()
+{
+    return add(2, 3);
+}</code></pre>
+            <p class="explanation">If no definition of add is linked, the linker cannot resolve the call.</p>
+          </article>
+
+          <article class="error-card">
+            <span class="error-tag runtime">Runtime error</span>
+            <h3>Failure while running</h3>
+            <p>A problem occurs during program execution.</p>
+            <pre><code>int values[3] = {1, 2, 3};
+int x = values[10];</code></pre>
+            <p class="explanation">This accesses outside the array bounds and causes undefined behavior.</p>
+          </article>
+
+          <article class="error-card">
+            <span class="error-tag logic">Logical error</span>
+            <h3>Wrong result</h3>
+            <p>The program runs but does not do what was intended.</p>
+            <pre><code>int width = 10;
+int height = 5;
+int area = width + height;</code></pre>
+            <p class="explanation">The intended rectangle area requires multiplication, not addition.</p>
+          </article>
+
+          <article class="error-card">
+            <span class="error-tag warning">Warning</span>
+            <h3>Suspicious code</h3>
+            <p>The compiler detects something that may be unintended.</p>
+            <pre><code>int main()
+{
+    int unused = 42;
+    return 0;
+}</code></pre>
+            <p class="explanation">With suitable warning flags, the compiler may warn that the variable is unused.</p>
+          </article>
+        </div>
+
+        <h3>Warnings are not always errors</h3>
+        <p>
+          A warning generally does not mean that the compiler is required
+          to reject the program. It indicates that the compiler found
+          something potentially problematic or suspicious.
+        </p>
+
+        <p>
+          Treat warnings seriously. They often reveal bugs, unclear
+          assumptions or code that should be improved.
+        </p>
+
+        <h3>Useful warning flags</h3>
+        <pre><code>g++ -std=c++23 -Wall -Wextra -Wpedantic main.cpp -o app</code></pre>
+      </section>
+
+      <section class="content-section" id="lab">
+        <div class="section-number">14</div>
+        <h2>Practical lab — Explore the compilation process</h2>
+
+        <p>
+          In this lab, you will inspect the files produced by different
+          stages of the GCC compilation process.
+        </p>
+
+        <h3>Step 1 — Create a project folder</h3>
+
+        <pre><code>mkdir -p cpp-lab-01
+cd cpp-lab-01</code></pre>
+
+        <h3>Step 2 — Create a source file</h3>
+
+        <pre><code>nano hello.cpp</code></pre>
+
+        <p>Enter this program:</p>
+
+        <pre><code>#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Learning the C++ toolchain\n";
+    return 0;
+}</code></pre>
+
+        <h3>Step 3 — Preprocess the source</h3>
+
+        <pre><code>g++ -std=c++23 -E hello.cpp -o hello.i</code></pre>
+
+        <p>Inspect the result:</p>
+
+        <pre><code>less hello.i</code></pre>
+
+        <p>
+          You will see a large amount of preprocessed text because
+          standard headers bring in many declarations.
+        </p>
+
+        <h3>Step 4 — Generate assembly</h3>
+
+        <pre><code>g++ -std=c++23 -S hello.cpp -o hello.s</code></pre>
+
+        <p>Inspect the assembly file:</p>
+
+        <pre><code>less hello.s</code></pre>
+
+        <h3>Step 5 — Generate an object file</h3>
+
+        <pre><code>g++ -std=c++23 -c hello.cpp -o hello.o</code></pre>
+
+        <p>Inspect the file type:</p>
+
+        <pre><code>file hello.o</code></pre>
+
+        <h3>Step 6 — Link the executable</h3>
+
+        <pre><code>g++ hello.o -o hello</code></pre>
+
+        <h3>Step 7 — Run it</h3>
+
+        <pre><code>./hello</code></pre>
+
+        <p>Expected output:</p>
+
+        <pre><code>Learning the C++ toolchain</code></pre>
+
+        <h3>Step 8 — Inspect symbols</h3>
+
+        <pre><code>nm hello.o</code></pre>
+
+        <p>
+          The <code>nm</code> command displays symbol information.
+          You may see symbols defined by your object file and references
+          that must be resolved during linking.
+        </p>
+
+        <div class="info-card">
+          <h3>Lab objective</h3>
+          <p>
+            Do not merely run these commands. Identify the output file
+            created at each stage and explain what that file represents.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-section" id="exercises">
+        <div class="section-number">15</div>
+        <h2>Exercises</h2>
+
+        <p>
+          Attempt these questions yourself before looking for solutions.
+          The goal is to check your understanding, not simply to memorize
+          definitions.
+        </p>
+
+        <h3>Level 1 — Beginner</h3>
+
+        <ol>
+          <li>What is C++?</li>
+          <li>Who created C++?</li>
+          <li>What was the original name of C++?</li>
+          <li>What does GCC stand for?</li>
+          <li>What is the purpose of the <code>main()</code> function?</li>
+          <li>What is the purpose of <code>#include</code>?</li>
+          <li>What does <code>std</code> represent in <code>std::cout</code>?</li>
+        </ol>
+
+        <h3>Level 2 — Intermediate</h3>
+
+        <ol>
+          <li>Explain the difference between a compiler and a linker.</li>
+          <li>What is the difference between a source file and a header file?</li>
+          <li>What is a translation unit?</li>
+          <li>Why do we use <code>-std=c++23</code>?</li>
+          <li>What is the difference between <code>-E</code>, <code>-S</code> and <code>-c</code>?</li>
+          <li>Why should we avoid <code>using namespace std;</code> in headers?</li>
+          <li>Can a program compile successfully but still contain a logical error? Explain.</li>
+        </ol>
+
+        <h3>Level 3 — Practical programming</h3>
+
+        <p>
+          Create a program using three files:
+        </p>
+
+        <pre><code>project/
+├── main.cpp
+├── math.cpp
+└── math.hpp</code></pre>
+
+        <p>Requirements:</p>
+        <ul>
+          <li>Declare <code>add()</code> in the header.</li>
+          <li>Define <code>add()</code> in the source file.</li>
+          <li>Call <code>add()</code> from <code>main.cpp</code>.</li>
+          <li>Compile all source files together using G++.</li>
+          <li>Enable <code>-Wall -Wextra -Wpedantic</code>.</li>
+        </ul>
+
+        <h3>Level 4 — Explain the toolchain</h3>
+
+        <p>
+          Run the following commands on the same source file:
+        </p>
+
+        <pre><code>g++ -E hello.cpp -o hello.i
+g++ -S hello.cpp -o hello.s
+g++ -c hello.cpp -o hello.o
+g++ hello.o -o hello</code></pre>
+
+        <p>For each command, explain:</p>
+        <ul>
+          <li>What operation is being performed?</li>
+          <li>What output file is created?</li>
+          <li>What does that output file contain?</li>
+          <li>Which later stage uses that output?</li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="debugging">
+        <div class="section-number">16</div>
+        <h2>Debugging exercise</h2>
+
+        <p>
+          The following program contains multiple errors. Your task is
+          to identify and correct them.
+        </p>
+
+        <pre><code>#include &lt;iostream&gt;
+
+int main()
+{
+    int first = 10
+    int second = "20";
+
+    std::cout &lt;&lt; "Result: "
+    &lt;&lt; first + second &lt;&lt; '\n'
+
+    return;
+}</code></pre>
+
+        <h3>Your debugging checklist</h3>
+        <ol>
+          <li>Check every declaration for correct syntax.</li>
+          <li>Check whether each value is compatible with its variable type.</li>
+          <li>Check the output statement.</li>
+          <li>Check the return statement.</li>
+          <li>Compile using warning flags and read the diagnostics carefully.</li>
+        </ol>
+
+        <div class="warning-card">
+          <strong>Do not reveal the solution immediately.</strong>
+          First try to fix the program yourself. If you get stuck,
+          ask for a hint and we will debug it step by step.
+        </div>
+      </section>
+
+      <section class="content-section" id="revision">
+        <div class="section-number">17</div>
+        <h2>Chapter revision notes</h2>
+
+        <div class="revision-list">
+          <div><strong>C++</strong><span>A general-purpose, statically typed, multi-paradigm language.</span></div>
+          <div><strong>GCC</strong><span>GNU Compiler Collection.</span></div>
+          <div><strong>G++</strong><span>Common C++ compiler driver in the GCC toolchain.</span></div>
+          <div><strong>Preprocessor</strong><span>Processes directives such as #include and #define.</span></div>
+          <div><strong>Compiler</strong><span>Translates and checks C++ source code.</span></div>
+          <div><strong>Assembler</strong><span>Converts assembly into object code.</span></div>
+          <div><strong>Linker</strong><span>Combines object files and libraries.</span></div>
+          <div><strong>Header file</strong><span>Commonly contains declarations shared between source files.</span></div>
+          <div><strong>Source file</strong><span>Commonly contains implementation definitions.</span></div>
+          <div><strong>Translation unit</strong><span>Preprocessed source code for a source file.</span></div>
+          <div><strong>Namespace</strong><span>Groups names and helps avoid naming conflicts.</span></div>
+          <div><strong>::</strong><span>Scope resolution operator.</span></div>
+          <div><strong>-E</strong><span>Preprocess only.</span></div>
+          <div><strong>-S</strong><span>Generate assembly.</span></div>
+          <div><strong>-c</strong><span>Compile or assemble without linking.</span></div>
+        </div>
+
+        <h3>Recommended compilation command</h3>
+        <pre><code>g++ -std=c++23 -Wall -Wextra -Wpedantic -g main.cpp -o app</code></pre>
+
+        <h3>What you should be able to explain</h3>
+        <ul>
+          <li>What C++ is and where it is used.</li>
+          <li>How a C++ program becomes an executable.</li>
+          <li>What each major toolchain stage does.</li>
+          <li>How to compile a multi-file C++ project.</li>
+          <li>Why namespaces and header files are useful.</li>
+          <li>How to distinguish common compiler and linker errors.</li>
+        </ul>
+      </section>
+
+      <section class="content-section quiz-section" id="quiz">
+        <div class="section-number">18</div>
+        <h2>Quick knowledge check</h2>
+        <p>Answer these questions to test your understanding.</p>
+
+        <form id="quizForm">
+          <fieldset>
+            <legend>1. Which stage combines object files and libraries?</legend>
+            <label><input type="radio" name="q1" value="a"> Preprocessing</label>
+            <label><input type="radio" name="q1" value="b"> Linking</label>
+            <label><input type="radio" name="q1" value="c"> Assembly</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>2. What does the -E flag do?</legend>
+            <label><input type="radio" name="q2" value="a"> Links the program</label>
+            <label><input type="radio" name="q2" value="b"> Generates assembly</label>
+            <label><input type="radio" name="q2" value="c"> Runs preprocessing only</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>3. Which file is commonly produced by the -S flag?</legend>
+            <label><input type="radio" name="q3" value="a"> Assembly source</label>
+            <label><input type="radio" name="q3" value="b"> Executable</label>
+            <label><input type="radio" name="q3" value="c"> Header file</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>4. Which standard introduced features such as nullptr and lambdas?</legend>
+            <label><input type="radio" name="q4" value="a"> C++98</label>
+            <label><input type="radio" name="q4" value="b"> C++11</label>
+            <label><input type="radio" name="q4" value="c"> C++23</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>5. What does returning 0 from main normally indicate?</legend>
+            <label><input type="radio" name="q5" value="a"> A syntax error</label>
+            <label><input type="radio" name="q5" value="b"> A failed compilation</label>
+            <label><input type="radio" name="q5" value="c"> Successful termination</label>
+          </fieldset>
+
+          <button class="primary-button" type="submit">Check my answers</button>
+          <p id="quizResult" class="quiz-result" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="next-section">
+        <span class="hero-label">UP NEXT</span>
+        <h2><a href="../part-02/index.html#overview">Continue Chapter 01 — C++ Standards and Language Evolution →</a></h2>
+        <p>
+          Continue with the standards topic for standardization, language modes,
+          compiler support, feature testing, and changes across modern C++ versions.
+        </p>
+      </section>
+
+<nav class="course-pagination" aria-label="Course navigation">
+  <a class="pagination-item" href="../../index.html"><small>Previous</small><strong>Course homepage ←</strong></a>
+  <a class="pagination-item pagination-next" href="../part-02/index.html#comments"><small>Next</small><strong>Continue Chapter 01 — Comments and C++ Standards →</strong></a>
+</nav>
+      <footer class="page-footer">
+        <p>C++ Learning Notes · Chapter 01</p>
+        <p>Learn the rules. Understand the behavior. Write better C++.</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <button id="backToTop" class="back-to-top" type="button" aria-label="Back to top">↑</button>
+
+</body>
+</html>
+

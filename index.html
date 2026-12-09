@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101216">
+  <meta name="description" content="The complete Modern C++ learning program preface and course contents.">
+  <title>The Complete Modern C++ Learning Program</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <noscript><style>.source-fallback{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere}</style></noscript>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Course cover">
+      <span class="brand-mark">C++</span>
+      <span><strong>C++ Learning Notes</strong><small>Modern C++23 · GCC · Ubuntu</small></span>
+    </a>
+    <div class="header-actions">
+      <button id="themeToggle" class="header-button" type="button">☀ Light</button>
+      <button id="printButton" class="header-button" type="button">Print / PDF</button>
+    </div>
+  </header>
+  <div class="page-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-heading">COURSE GUIDE</div>
+      <h2>Preface &amp; Contents</h2>
+      <p class="sidebar-description">The complete course plan, stages, chapters, teaching method, weekly schedule, and environment.</p>
+      <nav id="chapterNav" aria-label="Course sections">
+        <a href="#preface-content">Full Preface &amp; Roadmap</a>
+        <a href="#top">Back to course title</a>
+      </nav>
+      <div class="sidebar-footer"><span>Reading progress</span><div class="progress-track"><div id="sidebarProgress"></div></div><small id="progressText">0% completed</small></div>
+    </aside>
+    <main class="main-content" id="top">
+      <section class="hero" id="overview">
+        <span class="hero-label">MODERN C++ LEARNING PROGRAM</span>
+        <h1>The Complete Modern <span>C++</span> Learning Program</h1>
+        <p class="hero-description">Course preface, learning goals, complete contents, teaching structure, study schedule, and GCC C++23 environment.</p>
+        <div class="hero-meta"><span>📘 Beginner to advanced</span><span>⚙ GCC</span><span>🚀 C++23</span><span>🕒 10–15 hours/week</span></div>
+        <div class="hero-callout">Open a chapter to browse its topics. Where lesson pages already exist, chapter and topic links open the matching lesson section.</div>
+      </section>
+      <section class="content-section" id="preface-content">
+        <div class="section-number">01</div>
+        <h2>Course Preface and Complete Contents</h2>
+        <div class="course-document" id="courseDocument" aria-live="polite"></div>
+        <pre class="source-fallback" id="courseSource">The Complete Modern C++ Learning Program
+Assessment completed
+C++23
+10–15 hours/week
+
+Your course will follow a progression from intermediate beginner foundations to advanced C++ engineering.
+
+The objective is not simply to learn how to write C++ programs. It is to understand:
+1. How C++ works as a programming language.
+2. How memory, objects, types and lifetimes work.
+3. How to design safe, maintainable and efficient programs.
+4. How to solve computational problems using DSA.
+5. How to write low-level and systems-oriented software.
+6. How to reason about performance, concurrency and resource management.
+1. Course architecture
+Modern C++23
+Complete learning roadmap · Beginner to advanced
+
+
+
+
+
+
+
+
+
+
+15
+Major learning chapters
+
+70+
+Chapters and modules
+
+C++23
+Primary language standard
+
+GCC
+Primary compiler
+
+
+
+The course is divided into five stages:
+Stage	Focus	Outcome
+I	Foundations	Understand C++ language fundamentals
+II	Core C++	Memory, functions, classes and OOP
+III	Modern C++	STL, templates, RAII and move semantics
+IV	Advanced C++	Concurrency, performance and systems
+V	Specialization	DSA, competitive programming and projects
+
+2. Complete table of contents
+This is the master syllabus. We will study chapters in order, with exercises and checkpoints before progressing.
+Stage I — C++ Foundations
+Starting stage
+Chapter 01 — Introduction to C++
+1. History and evolution of C++
+2. C++ standards: C++98 through C++23
+3. Compiler, linker, assembler and build process
+4. GCC toolchain and compiler options
+5. Source files, header files and translation units
+6. Structure of a C++ program
+7. main() and program execution
+8. Comments, namespaces and std
+9. Compilation errors, warnings and diagnostics
+Chapter 02 — Basic Input and Output
+1. Standard input and output streams
+2. std::cout, std::cin, std::cerr, std::clog
+3. std::print and std::println (C++23)
+4. Formatted output
+5. std::format (C++20)
+6. std::getline
+7. Input buffering
+8. Stream states and error handling
+9. Mixing formatted and line-based input
+Chapter 03 — Variables, Constants and Data Types
+1. Variables and declarations
+2. Initialization: copy, direct and brace initialization
+3. Fundamental data types
+4. Integer types and their ranges
+5. Number systems and integer literals
+6. Octal numbers (base 8)
+7. Hexadecimal numbers (base 16)
+8. Floating-point types
+9. Character types
+10. Boolean type
+11. auto and type deduction
+12. decltype
+13. const and constexpr
+14. consteval and constinit
+15. Type aliases and using
+16. std::numeric_limits
+17. Type sizes, alignment and representation
+Deep Dive: Data Types and Type Properties
+Deep Dive: auto and Type Deduction
+Quick Revision: Chapter 03 Cheat Sheet
+Chapter 04 — Operators and Expressions
+1. Arithmetic operators
+2. Assignment operators
+3. Comparison operators
+4. Logical operators
+5. Bitwise operators
+6. Shift operators
+7. Increment and decrement
+8. Operator precedence and associativity
+9. Implicit and explicit conversions
+10. Integer promotions
+11. Signed and unsigned arithmetic
+12. Overflow and undefined behavior
+13. Conditional operator
+14. Three-way comparison operator (&lt;=&gt;)
+Chapter 05 — Control Flow
+1. if, else if, else
+2. Nested conditions
+3. switch statements
+4. break and continue
+5. while loops
+6. do-while loops
+7. for loops
+8. Range-based for
+9. Nested loops
+10. Scope and lifetime in control statements
+11. if constexpr
+12. if and switch with initializer (C++17)
+Chapter 06 — Functions
+1. Function declaration and definition
+2. Function prototypes
+3. Parameters and arguments
+4. Return types
+5. Pass by value
+6. Pass by reference
+7. Pass by const reference
+8. Function overloading
+9. Default arguments
+10. Inline functions
+11. Recursion
+12. Function pointers
+13. Lambda expressions
+14. Function templates (introduction)
+15. Stack frames and function calls
+
+Stage II — Core C++ Programming
+Chapter 07 — Arrays, Strings and Data Representation
+1. Built-in arrays
+2. Multidimensional arrays
+3. Array decay
+4. C-style strings
+5. std::string
+6. String operations and manipulation
+7. std::string_view (C++17)
+8. Character encoding fundamentals
+9. std::array
+10. std::span (C++20)
+Chapter 08 — Pointers and References
+1. Memory addresses
+2. Address-of and dereference operators
+3. Pointer declaration and initialization
+4. Null pointers and nullptr
+5. Pointer arithmetic
+6. Pointers and arrays
+7. Pointers and functions
+8. References
+9. Lvalue and rvalue references
+10. Pointer to pointer
+11. Const pointers and pointers to const
+12. Dangling pointers
+13. Memory safety
+14. Object lifetime
+15. Introduction to dynamic memory
+Chapter 09 — User-Defined Types
+1. Structures (struct)
+2. Enumerations
+3. Scoped enums (enum class)
+4. Unions
+5. Type aliases
+6. Aggregate types
+7. Structured bindings (C++17)
+8. User-defined conversions
+9. Strongly typed interfaces
+Chapter 10 — Classes and Object-Oriented Programming
+1. Classes and objects
+2. Access specifiers
+3. Data members and member functions
+4. Constructors
+5. Constructor overloading
+6. Member initializer lists
+7. Destructors
+8. this pointer
+9. Static members
+10. Const member functions
+11. Encapsulation
+12. Inheritance
+13. Function overriding
+14. Polymorphism
+15. Virtual functions
+16. Abstract classes and interfaces
+17. Virtual destructors
+18. Multiple inheritance
+19. Object slicing
+20. Composition versus inheritance
+21. Operator overloading
+22. Special member functions
+23. Rule of Three, Five and Zero
+Chapter 11 — Memory Management and RAII
+1. Stack and free-store concepts
+2. Automatic and dynamic storage duration
+3. new and delete
+4. Dynamic arrays
+5. Memory leaks
+6. Double deletion
+7. Dangling references
+8. RAII principles
+9. Resource ownership
+10. std::unique_ptr
+11. std::shared_ptr
+12. std::weak_ptr
+13. Smart pointer design
+14. Custom deleters
+15. Exception-safe resource management
+
+Stage III — Modern C++ and Standard Library
+Chapter 12 — Standard Template Library (STL)
+1. STL architecture
+2. Containers, iterators and algorithms
+3. std::vector
+4. std::deque
+5. std::list and std::forward_list
+6. std::array
+7. std::stack
+8. std::queue
+9. std::priority_queue
+10. std::set and std::multiset
+11. std::map and std::multimap
+12. std::unordered_set
+13. std::unordered_map
+14. std::pair and std::tuple
+15. Iterators and iterator categories
+16. Algorithms: searching, sorting and modifying
+17. Function objects and predicates
+18. Lambda captures
+19. std::ranges (C++20)
+20. Views and range pipelines
+Chapter 13 — Error Handling and Exceptions
+1. Errors versus exceptions
+2. try, catch and throw
+3. Exception propagation
+4. Stack unwinding
+5. Standard exception hierarchy
+6. Custom exception classes
+7. Exception safety guarantees
+8. noexcept
+9. std::expected (C++23)
+10. Error handling design
+Chapter 14 — File Handling and Streams
+1. Stream architecture
+2. File input and output
+3. std::ifstream
+4. std::ofstream
+5. std::fstream
+6. Text files
+7. Binary files
+8. File positions and seeking
+9. Stream error states
+10. Filesystem library (C++17)
+11. std::filesystem
+12. Directory traversal
+13. File metadata
+Chapter 15 — Templates and Generic Programming
+1. Function templates
+2. Class templates
+3. Template parameters
+4. Template argument deduction
+5. Specialization
+6. Partial specialization
+7. Variadic templates
+8. Parameter packs
+9. Fold expressions (C++17)
+10. Type traits
+11. SFINAE
+12. Concepts (C++20)
+13. requires expressions
+14. Template metaprogramming
+15. Compile-time programming
+Chapter 16 — Modern C++ Features
+1. Uniform initialization
+2. auto and decltype
+3. Lambda improvements
+4. Move semantics
+5. Rvalue references
+6. std::move
+7. Move constructors and assignment
+8. Perfect forwarding
+9. std::forward
+10. std::optional
+11. std::variant
+12. std::any
+13. Structured bindings
+14. Coroutines (C++20)
+15. Modules (C++20)
+16. Three-way comparison
+17. C++23 library additions
+18. std::print and std::println
+19. std::expected
+20. std::mdspan
+
+Stage IV — Advanced C++ Engineering
+Chapter 17 — Compilation and Program Architecture
+1. Preprocessor directives
+2. Header guards and #pragma once
+3. Declarations and definitions
+4. One Definition Rule
+5. Linkage and storage
+6. Internal and external linkage
+7. Translation units
+8. Static and dynamic libraries
+9. Static linking and dynamic linking
+10. Build systems and CMake
+11. Modules and module interfaces
+12. Project architecture
+Chapter 18 — Concurrency and Multithreading
+1. Processes versus threads
+2. Thread creation
+3. std::thread
+4. std::jthread (C++20)
+5. Mutexes
+6. Locks and lock guards
+7. Condition variables
+8. Atomic operations
+9. Memory ordering
+10. Race conditions
+11. Deadlocks
+12. Futures and promises
+13. std::async
+14. Parallel algorithms
+15. Thread safety
+Chapter 19 — Performance and Optimization
+1. Time and space complexity
+2. Big-O notation
+3. CPU and memory fundamentals
+4. Cache locality
+5. Stack and heap performance
+6. Copying versus moving
+7. Allocation overhead
+8. Compiler optimization
+9. Inlining
+10. Benchmarking
+11. Profiling
+12. Optimization pitfalls
+13. Undefined behavior and optimization
+14. Performance-oriented design
+Chapter 20 — Low-Level and Systems Programming
+1. Memory layout of objects
+2. Alignment and padding
+3. Object representation
+4. Bit manipulation
+5. Endianness
+6. Binary data processing
+7. Memory-mapped I/O concepts
+8. System calls and OS interfaces
+9. POSIX programming fundamentals
+10. Process creation and management
+11. Inter-process communication
+12. Network programming fundamentals
+13. Socket programming
+14. Hardware-oriented programming concepts
+15. Resource and lifetime safety
+
+Stage V — Algorithms, Problem Solving and Projects
+Chapter 21 — Data Structures and Algorithms
+1. Algorithm analysis
+2. Arrays and strings
+3. Linked lists
+4. Stacks and queues
+5. Hash tables
+6. Trees and binary search trees
+7. Heaps and priority queues
+8. Graphs
+9. Graph traversal: BFS and DFS
+10. Sorting algorithms
+11. Searching algorithms
+12. Recursion and backtracking
+13. Greedy algorithms
+14. Dynamic programming
+15. Divide and conquer
+16. Shortest path algorithms
+17. Minimum spanning trees
+18. String algorithms
+19. Bitmask techniques
+20. Advanced problem-solving patterns
+Chapter 22 — Competitive Programming
+1. Problem analysis
+2. Constraints and complexity
+3. Fast input/output
+4. STL for competitive programming
+5. Number theory
+6. Modular arithmetic
+7. Combinatorics
+8. Binary search on answer
+9. Two pointers
+10. Sliding window
+11. Prefix sums
+12. Disjoint Set Union
+13. Segment trees
+14. Fenwick trees
+15. Contest strategies
+Chapter 23 — Testing, Debugging and Code Quality
+1. Compiler diagnostics
+2. GDB debugging
+3. Breakpoints and watchpoints
+4. Stack traces
+5. Assertions
+6. Unit testing
+7. GoogleTest fundamentals
+8. AddressSanitizer
+9. UndefinedBehaviorSanitizer
+10. Valgrind
+11. Static analysis
+12. Code formatting
+13. Documentation
+14. Code review
+15. Defensive programming
+Chapter 24 — Real-World C++ Projects
+1. Command-line calculator
+2. Student management system
+3. Banking simulation
+4. File-based inventory manager
+5. Contact management application
+6. Custom data structures library
+7. Search and indexing engine
+8. Multithreaded task scheduler
+9. TCP client-server application
+10. Final capstone project
+
+3. How each chapter will be taught
+Every chapter will use the same teaching structure so that learning remains consistent.
+1. Learning objectives and prerequisites
+   
+   What you should know before starting and what you should be able to do afterward.
+2. Conceptual explanation
+   
+   Detailed explanations, language rules, memory diagrams and examples.
+3. Code demonstrations
+   
+   Small, compilable C++23 programs, explained line by line.
+4. Common mistakes and best practices
+   
+   Compiler errors, confusing behavior, undefined behavior and modern C++ recommendations.
+5. Exercises
+   
+   Beginner, intermediate and advanced programming problems.
+6. Debugging challenges
+   
+   Broken programs that you must diagnose and repair.
+7. Practical laboratory
+   
+   A hands-on task applying the chapter&#x27;s concepts.
+8. Revision and assessment
+   
+   Concise notes, a short quiz, and a progress checkpoint.
+   
+   
+   
+ 4. Recommended weekly schedule
+At 10–15 hours per week, this is a reasonable starting structure:
+Activity	Weekly time
+Theory and explanations	3 hours
+Coding examples	2 hours
+Exercises	3 hours
+Debugging and labs	2 hours
+Revision and assessment	1–2 hours
+Extra practice	0–3 hours
+
+We will use mastery checkpoints rather than rushing through a fixed calendar. Some chapters may take several weeks.
+5. GCC C++23 environment
+Our default compilation command:
+g++ -std=c++23 \
+    -Wall -Wextra -Wpedantic \
+    -g main.cpp -o main
+
+
+For debugging and memory-safety exercises:
+g++ -std=c++23 \
+    -Wall -Wextra -Wpedantic \
+    -g -O0 \
+    -fsanitize=address,undefined \
+    main.cpp -o main
+
+
+We&#x27;ll also learn to use GDB, CMake, compiler diagnostics and testing tools.
+
+One important distinction: GCC supporting -std=c++23 does not necessarily mean every C++23 library feature is implemented in your installed GCC version. We will verify individual features when necessary.</pre>
+      </section>
+<nav class="course-pagination" aria-label="Course navigation">
+  <span class="pagination-item pagination-disabled" aria-disabled="true"></span>
+  <a class="pagination-item pagination-next" href="chapter-01/part-01/index.html#overview"><small>Next </small><strong>Chapter 01 — Introduction to C++ →</strong></a>
+</nav>
+      <footer class="page-footer"><p>The Complete Modern C++ Learning Program</p><p>Course roadmap · C++23 · GCC</p></footer>
+    </main>
+  </div>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+</body>
+</html>

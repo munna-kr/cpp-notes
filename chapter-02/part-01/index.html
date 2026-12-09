@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chapter 02 C++ lesson notes: standard input and output streams, formatting, line input, buffering, and stream errors.">
+  <meta name="theme-color" content="#101216">
+  <title>Chapter 02 — Basic Input and Output | C++ Learning Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <header class="site-header">
+    <div class="brand"><span class="brand-mark">C++</span><div><strong>C++ Learning Notes</strong><small>Modern C++23 · GCC · Ubuntu</small></div></div>
+    <div class="header-actions">
+      <a class="header-button home-button" href="../../index.html" aria-label="Return to course homepage">⌂ Home</a>
+      <button id="themeToggle" class="header-button" type="button">☀ Light</button>
+      <button id="printButton" class="header-button" type="button">Print / PDF</button>
+    </div>
+  </header>
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰ Contents</button>
+  <div class="page-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-heading">CHAPTER 02 · TOPIC 01</div>
+      <h2>Basic Input and Output</h2>
+      <p class="sidebar-description">Streams, formatted output, line input, buffering, and handling failed input.</p>
+      <nav id="chapterNav" aria-label="Chapter contents">
+        <a href="#goals">Learning Goals</a><a href="#model">1. The stream model</a>
+        <a href="#output">2. Output with cout</a><a href="#input">3. Input with cin</a>
+        <a href="#error-streams">4. cerr and clog</a><a href="#formatting">5. Formatting output</a>
+        <a href="#print">6. C++20/23 formatting and print</a><a href="#lines">7. Reading whole lines</a>
+        <a href="#buffering">8. Buffering and flushing</a><a href="#states">9. Stream states</a>
+        <a href="#mixing">10. Mixing input styles</a><a href="#mistakes">Common Mistakes</a>
+        <a href="#exercises">Exercises</a><a href="#summary">Revision Notes</a><a href="#quiz">Quick Quiz</a><a href="#references">References</a>
+      </nav>
+      <div class="sidebar-footer"><span>Study progress</span><div class="progress-track"><div id="sidebarProgress"></div></div><small id="progressText">Reading progress: 0%</small></div>
+    </aside>
+
+    <main class="main-content">
+      <section class="hero" id="overview"><div class="hero-content">
+        <span class="chapter-label">C++ COURSE / CHAPTER 02 · TOPIC 01</span>
+        <h1>Basic Input and Output</h1>
+        <p>Learn how a C++ program exchanges text with its environment, reads input safely, and responds clearly when input is invalid.</p>
+        <div class="hero-tags"><span>Streams</span><span>std::string</span><span>C++20 / C++23</span><span>GCC</span></div>
+        <div class="progress-container"><div class="progress-bar" id="heroProgressBar"></div></div><small id="heroProgressText">Reading progress: 0%</small>
+        <img class="illustration hero-image" src="images/stream-model.svg" alt="Input flows from a source into a program, which sends output and diagnostics through separate streams">
+      </div></section>
+
+      <section class="content-section" id="goals"><h2>Learning Goals</h2>
+        <p>By the end of this lesson, you should be able to explain the stream model, use the standard streams, choose between token and line input, format output, and recover from ordinary input errors.</p>
+        <ul><li>Use <code>std::cout</code>, <code>std::cin</code>, <code>std::cerr</code>, and <code>std::clog</code>.</li><li>Understand how <code>&lt;&lt;</code> and <code>&gt;&gt;</code> chain stream operations.</li><li>Choose formatted extraction or <code>std::getline</code> for a task.</li><li>Use manipulators, <code>std::format</code>, and C++23 <code>std::print</code>/<code>std::println</code> where supported.</li><li>Check stream state and handle invalid input deliberately.</li><li>Explain why buffering affects when output becomes visible.</li></ul>
+        <h3>Prerequisites</h3><p>Basic C++ syntax, variables, fundamental types, functions, and compiling a small program. The examples use C++23 with GCC. Some sections explicitly identify C++20 or C++23 features.</p>
+        <div class="note-card"><strong>Compiler note</strong><p><code>-std=c++23</code> selects the language mode. A library facility can still be unavailable if the compiler's standard library does not implement it. Test <code>&lt;format&gt;</code> and <code>&lt;print&gt;</code> on your installed toolchain.</p></div>
+      </section>
+
+      <section class="content-section" id="model"><h2>1. The Stream Model</h2>
+        <p>A <em>stream</em> is an abstraction through which a program reads or writes a sequence of characters. The same stream interface can connect to a terminal, a file, or another program. This lesson focuses on the standard streams attached by default when a program starts.</p>
+        <div class="term-grid"><article class="term-card"><h4>Input</h4><p>Data flows from an input source into the program. Standard input is <code>std::cin</code>.</p></article><article class="term-card"><h4>Output</h4><p>Normal results flow out through <code>std::cout</code>.</p></article><article class="term-card"><h4>Diagnostics</h4><p>Messages about errors or progress usually go through <code>std::cerr</code> or <code>std::clog</code>.</p></article><article class="term-card"><h4>Stream state</h4><p>Each stream records whether its latest operations succeeded or encountered a condition such as invalid input or end-of-file.</p></article></div>
+        <p>The stream objects are declared in <code>&lt;iostream&gt;</code>. Their names belong to the <code>std</code> namespace, so write <code>std::cin</code> and <code>std::cout</code> unless a deliberate using declaration is in scope.</p>
+        <pre><code>#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "The program has started.\n";
+}</code></pre>
+        <p>This small program writes a string literal to standard output. The newline is part of the string; <code>std::cout</code> does not add one automatically.</p>
+      </section>
+
+      <section class="content-section" id="output"><h2>2. Output with <code>std::cout</code></h2>
+        <p>The insertion operator <code>&lt;&lt;</code> sends a value to an output stream. It is called an insertion operator in this context. Repeated insertions can be chained because each operation returns the stream.</p>
+        <pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string name = "Mina";
+    int score = 87;
+
+    std::cout &lt;&lt; "Name: " &lt;&lt; name &lt;&lt; '\n';
+    std::cout &lt;&lt; "Score: " &lt;&lt; score &lt;&lt; " points\n";
+}</code></pre>
+        <ul><li>String literals and values can be inserted into the same stream.</li><li><code>'\n'</code> writes a newline character.</li><li>Each insertion happens from left to right in this chained expression.</li></ul>
+        <div class="note-card"><strong>Prefer <code>'\n'</code> for an ordinary newline.</strong><p><code>std::endl</code> writes a newline and flushes the stream. Flushing every line can add needless work; use it when you specifically need the pending output sent now.</p></div>
+        <p>Output formatting is stateful for manipulators such as <code>std::hex</code>; changing a stream's format may affect later insertions on that same stream. See <a href="#formatting">Formatting Output</a>.</p>
+      </section>
+
+      <section class="content-section" id="input"><h2>3. Input with <code>std::cin</code></h2>
+        <p>The extraction operator <code>&gt;&gt;</code> reads a formatted value from an input stream. For numbers, it skips leading whitespace by default, parses a value of the destination type, and leaves the next unread character in the stream.</p>
+        <pre><code>#include &lt;iostream&gt;
+
+int main()
+{
+    int age{};
+    std::cout &lt;&lt; "Enter your age: ";
+
+    if (std::cin &gt;&gt; age) {
+        std::cout &lt;&lt; "Next year you will be " &lt;&lt; age + 1 &lt;&lt; ".\n";
+    } else {
+        std::cerr &lt;&lt; "Please enter a whole number.\n";
+    }
+}</code></pre>
+        <p>The condition checks the stream after extraction. It is safer than assuming the user typed an integer. If the input is <code>twenty</code>, extraction fails and the program takes the error branch.</p>
+        <h3>Token input versus line input</h3><p>Formatted extraction treats whitespace as a separator. Reading a <code>std::string</code> with <code>&gt;&gt;</code> therefore reads one word, not the rest of the line.</p>
+        <pre><code>std::string firstWord;
+std::cin &gt;&gt; firstWord; // Input: Ada Lovelace
+// firstWord becomes "Ada"</code></pre>
+        <p>Use <code>&gt;&gt;</code> for structured tokens such as an integer or one word. Use <code>std::getline</code> when spaces and the full line matter.</p>
+      </section>
+
+      <section class="content-section" id="error-streams"><h2>4. Standard Output and Diagnostic Streams</h2>
+        <table><thead><tr><th>Stream</th><th>Purpose</th><th>Typical buffering behavior</th></tr></thead><tbody><tr><td><code>std::cin</code></td><td>Standard input</td><td>Often connected to the keyboard in an interactive run.</td></tr><tr><td><code>std::cout</code></td><td>Normal program output</td><td>Buffered; output may wait before becoming visible.</td></tr><tr><td><code>std::cerr</code></td><td>Urgent error messages</td><td>Unit-buffered by default: output is flushed after each output operation.</td></tr><tr><td><code>std::clog</code></td><td>General diagnostic or log messages</td><td>Buffered; useful for messages that do not need immediate delivery.</td></tr></tbody></table>
+        <p>Separating diagnostics from normal output lets a user or script handle them independently. For example, shells commonly allow standard output and standard error to be redirected separately.</p>
+        <pre><code>std::cout &lt;&lt; "42\n";                  // result
+std::cerr &lt;&lt; "Could not read input\n"; // error for the user
+std::clog &lt;&lt; "Parser reached record 8\n"; // diagnostic log</code></pre>
+        <p>The standard streams are synchronized with the corresponding C streams by default. Avoid casually changing global synchronization settings or mixing C and C++ I/O until you understand the ordering and performance consequences.</p>
+      </section>
+
+      <section class="content-section" id="formatting"><h2>5. Formatted Output with Stream Manipulators</h2>
+        <p>For stream output, manipulators adjust how values are displayed. The <code>&lt;iomanip&gt;</code> header supplies manipulators such as <code>std::fixed</code>, <code>std::setprecision</code>, and <code>std::setw</code>.</p>
+        <pre><code>#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    double price = 12.5;
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2)
+              &lt;&lt; "Price: $" &lt;&lt; price &lt;&lt; '\n';
+}</code></pre>
+        <p><code>std::fixed</code> selects fixed-point notation and <code>std::setprecision(2)</code> then means two digits after the decimal point. Without <code>fixed</code>, precision usually means significant digits. These formatting settings persist on the stream after insertion.</p>
+        <pre><code>#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; std::left &lt;&lt; std::setw(12) &lt;&lt; "Item" &lt;&lt; "Count\n";
+    std::cout &lt;&lt; std::left &lt;&lt; std::setw(12) &lt;&lt; "Apples" &lt;&lt; 4 &lt;&lt; '\n';
+}</code></pre>
+        <p><code>std::setw</code> sets the width for the next formatted field only. Alignment manipulators such as <code>std::left</code> remain in effect for later fields until changed.</p>
+      </section>
+
+      <section class="content-section" id="print"><h2>6. <code>std::format</code>, <code>std::print</code>, and <code>std::println</code></h2>
+        <h3><code>std::format</code> — C++20</h3><p><code>&lt;format&gt;</code> provides type-checked format strings. <code>std::format</code> returns a <code>std::string</code>; it does not itself write that string to the terminal.</p>
+        <pre><code>#include &lt;format&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    int count = 3;
+    std::string message = std::format("There are {} files.", count);
+    std::cout &lt;&lt; message &lt;&lt; '\n';
+}</code></pre>
+        <h3><code>std::print</code> and <code>std::println</code> — C++23</h3><p>The <code>&lt;print&gt;</code> header adds direct formatted output. <code>std::print</code> writes formatted text without automatically appending a newline. <code>std::println</code> appends one.</p>
+        <pre><code>#include &lt;print&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string name = "Ada";
+    std::println("Hello, {}!", name);
+    std::print("Progress: {}%", 75); // no newline at the end
+}</code></pre>
+        <div class="warning-card"><strong>Standard version does not guarantee implementation support.</strong><p><code>std::format</code> is a C++20 library feature; <code>std::print</code>/<code>std::println</code> are C++23 library features. Availability and completeness depend on the standard library version as well as the selected language mode. The installed GCC and libstdc++ must provide the facility; verify yours with a small compile test.</p></div>
+        <pre><code>g++ -std=c++23 -Wall -Wextra -Wpedantic print_demo.cpp -o print_demo
+./print_demo</code></pre>
+        <p>Use iostreams when you need stream composition or are working with an interface that accepts an <code>std::ostream</code>. Use format/print when direct, readable formatted output fits the task and your library supports it.</p>
+      </section>
+
+      <section class="content-section" id="lines"><h2>7. Reading Whole Lines with <code>std::getline</code></h2>
+        <p><code>std::getline(std::cin, text)</code>, declared in <code>&lt;string&gt;</code>, reads characters up to the newline delimiter and stores them in a <code>std::string</code>. The delimiter is consumed but is not stored. Spaces inside the line are preserved.</p>
+        <pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string fullName;
+    std::cout &lt;&lt; "Enter your full name: ";
+    if (std::getline(std::cin, fullName)) {
+        std::cout &lt;&lt; "Hello, " &lt;&lt; fullName &lt;&lt; "!\n";
+    }
+}</code></pre>
+        <h3>Why can the first line appear empty?</h3><p>Formatted extraction such as <code>std::cin &gt;&gt; age</code> leaves the newline after the number in the input stream. A following <code>getline</code> sees that newline immediately and returns an empty line.</p>
+        <pre><code>int age{};
+std::string name;
+std::cin &gt;&gt; age;
+std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+std::getline(std::cin, name); // reads the next whole line</code></pre>
+        <p>This version needs <code>&lt;limits&gt;</code>. <code>ignore</code> discards the rest of the current line, including its newline. Another useful approach for simple cases is <code>std::getline(std::cin &gt;&gt; std::ws, name)</code>, which first removes leading whitespace; note that this also removes intentional leading spaces and blank lines.</p>
+        <div class="note-card"><strong>Choose based on the input format.</strong><p>If the input is a line of text, read the line directly. If it contains structured fields, parse the line deliberately or use token extraction with a clear plan for the line ending.</p></div>
+      </section>
+
+      <section class="content-section" id="buffering"><h2>8. Buffering and Flushing</h2>
+        <p>A buffer collects output temporarily so a program can write it in larger batches. This often improves efficiency. As a result, a value inserted into <code>std::cout</code> may not appear on screen immediately.</p>
+        <ul><li><code>'\n'</code> adds a newline but does not by itself request a flush.</li><li><code>std::flush</code> requests that pending output be sent onward.</li><li><code>std::endl</code> inserts a newline and flushes.</li><li><code>std::cerr</code> is unit-buffered by default.</li></ul>
+        <pre><code>std::cout &lt;&lt; "Enter a value: " &lt;&lt; std::flush;
+int value{};
+std::cin &gt;&gt; value;</code></pre>
+        <p>Standard input and output are tied by default, so an input operation on <code>std::cin</code> normally flushes its tied output stream, commonly <code>std::cout</code>. An explicit flush is useful when you need visible output before waiting, but avoid flushing after every routine output line.</p>
+      </section>
+
+      <section class="content-section" id="states"><h2>9. Stream States and Error Handling</h2>
+        <p>Input streams keep state flags that describe the last operation. The most useful beginner pattern is to test the extraction directly in a condition.</p>
+        <table><thead><tr><th>Flag / check</th><th>Meaning</th><th>Typical cause</th></tr></thead><tbody><tr><td><code>good()</code></td><td>No state flags are set.</td><td>Operations can continue.</td></tr><tr><td><code>eof()</code></td><td>End-of-file has been observed.</td><td>Input ended; it can occur alongside <code>failbit</code>.</td></tr><tr><td><code>fail()</code></td><td>A formatted operation failed, or a non-recoverable error occurred.</td><td>Text such as <code>abc</code> was read where an integer was expected.</td></tr><tr><td><code>bad()</code></td><td>A serious, usually non-recoverable I/O error occurred.</td><td>Underlying device or stream-buffer failure.</td></tr></tbody></table>
+        <p>The stream can be used as a condition: it converts to <code>true</code> when no failure state is set. This makes a loop concise and robust for token input:</p>
+        <pre><code>#include &lt;iostream&gt;
+
+int main()
+{
+    int value{};
+    while (std::cin &gt;&gt; value) {
+        std::cout &lt;&lt; "Read: " &lt;&lt; value &lt;&lt; '\n';
+    }
+    // The loop ends at end-of-file or when formatted extraction fails.
+}</code></pre>
+        <h3>Recovering from a bad token</h3><p>After formatted extraction fails on ordinary invalid text, clear the failure state, discard the offending line, and prompt again. This is a recovery policy for interactive input; programs may instead report an error and stop.</p>
+        <pre><code>#include &lt;iostream&gt;
+#include &lt;limits&gt;
+
+int main()
+{
+    int quantity{};
+    while (!(std::cin &gt;&gt; quantity)) {
+        if (std::cin.eof()) {
+            std::cerr &lt;&lt; "No quantity was provided.\n";
+            return 1;
+        }
+        std::cerr &lt;&lt; "Enter a whole number: ";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+    }
+    std::cout &lt;&lt; "Quantity: " &lt;&lt; quantity &lt;&lt; '\n';
+}</code></pre>
+        <p><code>clear()</code> resets state flags; it does not remove characters from the input buffer. <code>ignore()</code> removes the bad token's remaining line. Both actions are needed in this recovery pattern.</p>
+      </section>
+
+      <section class="content-section" id="mixing"><h2>10. Mixing Formatted and Line-Based Input</h2>
+        <p>Formatted extraction and <code>getline</code> follow different boundaries: one reads a formatted token, the other consumes through a delimiter. When you combine them, account for characters left behind.</p>
+        <pre><code>#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    int year{};
+    std::string title;
+
+    std::cout &lt;&lt; "Year: ";
+    if (!(std::cin &gt;&gt; year)) return 1;
+    std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+
+    std::cout &lt;&lt; "Book title: ";
+    if (!std::getline(std::cin, title)) return 1;
+
+    std::cout &lt;&lt; title &lt;&lt; " (" &lt;&lt; year &lt;&lt; ")\n";
+}</code></pre>
+        <p>Here the program intentionally finishes reading the year line before reading a title line. If the data format can be represented as complete lines, another design is to read each line with <code>getline</code> and parse it separately; that keeps input boundaries explicit.</p>
+      </section>
+
+      <section class="content-section" id="mistakes"><h2>Common Mistakes and Best Practices</h2>
+        <div class="error-grid">
+          <article class="error-card"><span class="error-tag logic">Input</span><h3>Assuming extraction succeeded</h3><p>Always check input before using the destination value.</p><pre><code>if (std::cin &gt;&gt; number) { /* use number */ }</code></pre></article>
+          <article class="error-card"><span class="error-tag logic">Input</span><h3>Expecting <code>&gt;&gt;</code> to read a line</h3><p>String extraction stops at whitespace. Use <code>getline</code> for full lines.</p></article>
+          <article class="error-card"><span class="error-tag warning">State</span><h3>Calling <code>clear()</code> without discarding bad input</h3><p>The invalid characters remain buffered and will make the next extraction fail again.</p></article>
+          <article class="error-card"><span class="error-tag warning">Output</span><h3>Using <code>std::endl</code> everywhere</h3><p>It flushes each time. Prefer <code>'\n'</code> unless immediate delivery is needed.</p></article>
+          <article class="error-card"><span class="error-tag type">Format</span><h3>Misreading <code>setprecision</code></h3><p>Without <code>fixed</code>, precision generally counts significant digits, not decimal places.</p></article>
+          <article class="error-card"><span class="error-tag warning">Version</span><h3>Assuming C++23 mode guarantees <code>std::println</code></h3><p>Language mode and standard library implementation support are related but distinct.</p></article>
+        </div>
+        <p class="note">Best practice: make the expected input format clear, validate every read that can fail, and choose a deliberate recovery or exit policy.</p>
+      </section>
+
+      <section class="content-section" id="exercises"><h2>Exercises and Debugging Challenges</h2>
+        <p class="note">Try the exercises before opening any solution. If you get stuck, ask for a hint first.</p>
+        <h3>1. Explain the stream chain</h3><p>In <code>std::cout &lt;&lt; "Count: " &lt;&lt; count &lt;&lt; '\n';</code>, explain what each insertion does and why the chain is valid.</p>
+        <h3>2. Token or line?</h3><p>For each field below, choose <code>&gt;&gt;</code> or <code>getline</code>, and explain your choice: a positive item count; a person's full name; a menu command with no spaces; a sentence containing spaces.</p>
+        <h3>3. Predict the output</h3><pre><code>std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(1) &lt;&lt; 2.75 &lt;&lt; '\n';
+std::cout &lt;&lt; std::setprecision(3) &lt;&lt; 2.75 &lt;&lt; '\n';</code></pre><p>What does each line print? Which formatting state persists?</p>
+        <h3>4. Build a small program</h3><p>Ask for a product name and a quantity, read the name as a full line and the quantity as an integer, then print a one-line summary. Handle a non-integer quantity clearly.</p>
+        <h3>5. Debug this input sequence</h3><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    int year{};
+    std::string title;
+    std::cin &gt;&gt; year;
+    std::getline(std::cin, title);
+    std::cout &lt;&lt; "Year: " &lt;&lt; year &lt;&lt; ", title: " &lt;&lt; title &lt;&lt; '\n';
+}</code></pre><p>Given input <code>2024</code> on the first line and <code>Modern C++</code> on the next, explain why <code>title</code> is empty. Fix it while preserving the intended input format.</p>
+        <details class="solution"><summary>Show a hint for exercise 5</summary><p>After reading the integer, inspect which character remains before the newline. Decide whether to consume the rest of that line or read the entire first line differently.</p></details>
+        <h3>6. Debug the recovery loop</h3><pre><code>while (!(std::cin &gt;&gt; number)) {
+    std::cin.clear();
+    std::cerr &lt;&lt; "Try again: ";
+}</code></pre><p>What happens if the user types <code>abc</code>? Identify the missing operation and explain what it must discard.</p>
+        <details class="solution"><summary>Show a hint for exercise 6</summary><p>Clearing flags alone does not remove unread characters from the stream. How can you skip through the end of the bad line?</p></details>
+      </section>
+
+      <section class="content-section" id="summary"><h2>Revision Notes</h2>
+        <table><thead><tr><th>Concept</th><th>Remember</th></tr></thead><tbody><tr><td><code>std::cout</code></td><td>Standard output; <code>&lt;&lt;</code> inserts values.</td></tr><tr><td><code>std::cin</code></td><td>Standard input; <code>&gt;&gt;</code> extracts formatted values.</td></tr><tr><td><code>std::cerr</code> / <code>std::clog</code></td><td>Standard error and diagnostic streams.</td></tr><tr><td><code>std::getline</code></td><td>Reads a whole line into a string; consumes but does not store the delimiter.</td></tr><tr><td><code>std::endl</code></td><td>Writes newline and flushes; use when the flush is needed.</td></tr><tr><td>Stream state</td><td>Check extraction in a condition; <code>clear()</code> resets flags, not buffered characters.</td></tr><tr><td><code>std::format</code></td><td>C++20; builds a formatted string.</td></tr><tr><td><code>std::print</code> / <code>std::println</code></td><td>C++23; formatted output, with <code>println</code> appending a newline.</td></tr><tr><td>Input recovery</td><td>Choose and implement a policy: report/stop or clear, discard, and retry.</td></tr></tbody></table>
+      </section>
+
+      <section class="content-section quiz-section" id="quiz"><h2>Quick Quiz</h2><p>Choose one answer for each question, then check your score.</p>
+        <form id="quizForm">
+          <fieldset><legend>1. Which operator extracts a formatted value from <code>std::cin</code>?</legend><label><input type="radio" name="q1" value="a"> <code>&lt;&lt;</code></label><label><input type="radio" name="q1" value="b"> <code>&gt;&gt;</code></label><label><input type="radio" name="q1" value="c"> <code>::</code></label></fieldset>
+          <fieldset><legend>2. Which stream is intended for standard error output?</legend><label><input type="radio" name="q2" value="a"> <code>std::cerr</code></label><label><input type="radio" name="q2" value="b"> <code>std::cin</code></label><label><input type="radio" name="q2" value="c"> <code>std::clog</code> only</label></fieldset>
+          <fieldset><legend>3. What does <code>std::getline(in, text)</code> do with its newline delimiter?</legend><label><input type="radio" name="q3" value="a"> Stores it as the last character.</label><label><input type="radio" name="q3" value="b"> Leaves it for the next read.</label><label><input type="radio" name="q3" value="c"> Consumes it without storing it.</label></fieldset>
+          <fieldset><legend>4. What does <code>std::endl</code> do?</legend><label><input type="radio" name="q4" value="a"> Writes a newline and flushes.</label><label><input type="radio" name="q4" value="b"> Only flushes and writes no newline.</label><label><input type="radio" name="q4" value="c"> Clears stream error flags.</label></fieldset>
+          <fieldset><legend>5. Which standard first introduced <code>std::format</code>?</legend><label><input type="radio" name="q5" value="a"> C++17</label><label><input type="radio" name="q5" value="b"> C++20</label><label><input type="radio" name="q5" value="c"> C++23</label></fieldset>
+          <fieldset><legend>6. Why can <code>getline</code> read an empty line after <code>cin &gt;&gt; number</code>?</legend><label><input type="radio" name="q6" value="a"> Extraction deletes the rest of all input.</label><label><input type="radio" name="q6" value="b"> The newline after the number remains and is consumed immediately.</label><label><input type="radio" name="q6" value="c"> Strings cannot contain spaces.</label></fieldset>
+          <fieldset><legend>7. After <code>clear()</code>, what happens to the invalid characters already buffered?</legend><label><input type="radio" name="q7" value="a"> They remain until explicitly consumed.</label><label><input type="radio" name="q7" value="b"> They are automatically discarded.</label><label><input type="radio" name="q7" value="c"> The program exits.</label></fieldset>
+          <fieldset><legend>8. Which statement about <code>std::println</code> is correct?</legend><label><input type="radio" name="q8" value="a"> It is a C++17 language feature.</label><label><input type="radio" name="q8" value="b"> It is C++23 library output and appends a newline.</label><label><input type="radio" name="q8" value="c"> It reads one line from standard input.</label></fieldset>
+          <button class="primary-button" type="submit">Check answers</button><p class="quiz-result" id="quizResult" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="content-section" id="references"><h2>References and Further Reading</h2><p>The lesson explains introductory usage; consult the library reference for exact overloads, state behavior, and version annotations.</p>
+        <ul class="reference-list">
+          <li><a href="https://en.cppreference.com/w/cpp/io/cout" target="_blank" rel="noopener">cppreference: <code>std::cout</code></a> and <a href="https://en.cppreference.com/w/cpp/io/cin" target="_blank" rel="noopener"><code>std::cin</code></a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/io/cerr" target="_blank" rel="noopener">cppreference: <code>std::cerr</code></a> and <a href="https://en.cppreference.com/w/cpp/io/clog" target="_blank" rel="noopener"><code>std::clog</code></a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/string/basic_string/getline" target="_blank" rel="noopener">cppreference: <code>std::getline</code></a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/io/manip" target="_blank" rel="noopener">cppreference: I/O manipulators</a> and <a href="https://en.cppreference.com/w/cpp/io/ios_base/iostate" target="_blank" rel="noopener">stream state flags</a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/utility/format" target="_blank" rel="noopener">cppreference: formatting library (<code>std::format</code>, C++20)</a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/io/print" target="_blank" rel="noopener">cppreference: <code>std::print</code> and <code>std::println</code> (C++23)</a>.</li>
+          <li><a href="https://gcc.gnu.org/onlinedocs/gcc-15.3.0/libstdc%2B%2B/manual/manual/status.html" target="_blank" rel="noopener">GCC 15.3 libstdc++ implementation status</a> and <a href="https://gcc.gnu.org/onlinedocs/gcc-15.3.0/libstdc%2B%2B/manual/using.html" target="_blank" rel="noopener">library usage notes</a>.</li>
+        </ul>
+      </section>
+
+      <nav class="course-pagination" aria-label="Course navigation">
+        <a class="pagination-item" href="../../chapter-01/part-02/index.html#overview"><small>Previous</small><strong>Chapter 01 — C++ Standards ←</strong></a>
+        <a class="pagination-item pagination-next" href="../../chapter-03/part-01/index.html#overview"><small>Next</small><strong>Chapter 03 — Variables, Constants and Data Types →</strong></a>
+      </nav>
+    </main>
+  </div>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+  <footer class="page-footer"><p>Chapter 02 — Basic Input and Output</p><p>Next: Chapter 03 — Variables, Constants and Data Types</p></footer>
+</body>
+</html>

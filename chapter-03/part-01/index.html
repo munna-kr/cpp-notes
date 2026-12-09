@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chapter 03 C++ notes: variables, memory layout, initialization, fundamental and fixed-width types, number systems, two's complement, IEEE 754, constants, deduction, limits, size and alignment.">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Chapter 03 — Variables, Constants and Data Types | C++ Learning Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark">C++</span>
+      <div>
+        <strong>C++ Learning Notes</strong>
+        <small>Modern C++23 · GCC · Ubuntu</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="header-button home-button" href="../../index.html">⌂ Home</a>
+      <button id="themeToggle" class="header-button" type="button">☀ Light</button>
+      <button id="printButton" class="header-button" type="button">Print / PDF</button>
+    </div>
+  </header>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰ Contents</button>
+
+  <div class="page-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-heading">CHAPTER 03 · TOPIC 01</div>
+      <h2>Variables, Constants and Data Types</h2>
+      <p class="sidebar-description">First-principles guide: RAM layout, types, number bases, two's complement, IEEE 754, and compile-time constants.</p>
+      <nav id="chapterNav" aria-label="Chapter contents">
+        <a href="#goals">Learning Goals</a>
+        <a href="#declarations">1. Variables, Memory &amp; sizeof</a>
+        <a href="#initialization">2. Initialization &amp; {} Safety</a>
+        <a href="#fundamental">3. Fundamental &amp; Fixed Types</a>
+        <a href="#integers">4. Integer Types, &lt;cstdint&gt; &amp; Ranges</a>
+        <a href="#number-systems">5. Number Systems &amp; Base Converter</a>
+        <a href="#octal">6. Octal (Base 8)</a>
+        <a href="#hexadecimal">7. Hexadecimal (Base 16)</a>
+        <a href="#floating">8. Floating-Point &amp; IEEE 754</a>
+        <a href="#characters">9. Character Types</a>
+        <a href="#boolean">10. Boolean Type</a>
+        <a href="#auto">11. auto and Deduction</a>
+        <a href="#decltype">12. decltype</a>
+        <a href="#const">13. const and constexpr</a>
+        <a href="#consteval">14. consteval and constinit</a>
+        <a href="#aliases">15. Type Aliases</a>
+        <a href="#limits">16. std::numeric_limits</a>
+        <a href="#representation">17. Size, Alignment &amp; Two's Complement</a>
+        <a href="#mistakes">Common Pitfalls &amp; Best Practices</a>
+        <a href="#exercises">Exercises</a>
+        <a href="#summary">Revision Notes &amp; Cheat Sheet</a>
+        <a href="#quiz">Quick Quiz</a>
+        <a href="#references">References</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span>Study progress</span>
+        <div class="progress-track"><div id="sidebarProgress"></div></div>
+        <small id="progressText">Reading progress: 0%</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="hero hero-grid" id="overview">
+        <div class="hero-content">
+          <span class="chapter-label">C++ COURSE / CHAPTER 03 · TOPIC 01 · FIRST-PRINCIPLES EDITION</span>
+          <h1>Variables, Constants, Fundamental Data Types &amp; <span class="gradient-text">Number Systems</span></h1>
+          <p>From silicon switches and byte-addressable RAM to brace-initialization safety, fixed-width <code>&lt;cstdint&gt;</code> types, two's complement arithmetic, IEEE 754 floats, and compile-time constants.</p>
+          <div class="hero-tags">
+            <span>C++23</span>
+            <span>Memory &amp; sizeof</span>
+            <span>Brace Init {}</span>
+            <span>&lt;cstdint&gt; Fixed-Width</span>
+            <span>Base 2 / 8 / 10 / 16</span>
+            <span>Two's Complement</span>
+            <span>IEEE 754 Float</span>
+          </div>
+          <div class="arch-strip">
+            <div class="arch-card">
+              <div class="arch-label">Smallest Addressable</div>
+              <div class="arch-value accent-cyan">1 Byte = 8 Bits</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">Modern C++ Init</div>
+              <div class="arch-value accent-emerald">Type obj{val};</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">Signed Standard</div>
+              <div class="arch-value accent-rose">Two's Complement (C++20)</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">Portable Widths</div>
+              <div class="arch-value accent-violet">&lt;cstdint&gt; int32_t</div>
+            </div>
+          </div>
+          <div class="progress-container"><div class="progress-bar" id="heroProgressBar"></div></div>
+          <small id="heroProgressText">Reading progress: 0%</small>
+          <img class="illustration hero-image" src="images/data-model.svg" alt="A variable name is associated with a type and a stored value">
+        </div>
+      </section>
+
+      <section class="content-section" id="goals">
+        <div class="section-number">00</div>
+        <h2>Learning Goals</h2>
+        <p>By the end of this chapter, you should be able to reason about objects in physical RAM, initialize variables safely, choose portable fundamental or fixed-width types, convert seamlessly between decimal, binary, octal, and hexadecimal, explain two's complement and IEEE 754 binary encoding, and use C++ compile-time constant tools.</p>
+        <ul>
+          <li>Distinguish a declaration, object, memory address, type, and value.</li>
+          <li>Compare default, copy, direct, value, and brace initialization (and why <code>{}</code> blocks narrowing).</li>
+          <li>Understand ranges, platform data models (LP64 vs LLP64), and <code>&lt;cstdint&gt;</code> portability.</li>
+          <li>Read, write, and format binary, octal, decimal, and hexadecimal literals in C++14/23.</li>
+          <li>Explain two's complement signed integers and IEEE 754 floating-point precision limits.</li>
+          <li>Use <code>auto</code>, <code>decltype</code>, <code>const</code>, <code>constexpr</code>, <code>consteval</code>, and <code>constinit</code> appropriately.</li>
+          <li>Query numeric limits, size, and alignment with <code>&lt;limits&gt;</code>, <code>sizeof</code>, and <code>alignof</code>.</li>
+        </ul>
+        <h3>Prerequisites</h3>
+        <p>Chapter 02: basic input and output; familiarity with simple declarations and expressions. Examples use standard C++23 unless a version label says otherwise.</p>
+        <p class="note">Compile with <code>g++ -std=c++23 -Wall -Wextra -Wpedantic file.cpp -o program</code>. No compiler extensions are required.</p>
+      </section>
+
+      <section class="content-section" id="declarations">
+        <div class="section-number">01</div>
+        <h2>1. Variables, Declarations &amp; Memory from First Principles</h2>
+        <p>In C++, a <strong>variable</strong> is not an abstract mathematical symbol—it is a <strong>named region of physical memory (RAM)</strong> whose <strong>data type</strong> tells the compiler two critical facts: how many contiguous bytes to reserve, and how to interpret the raw binary 0s and 1s stored inside those bytes. A declaration introduces a name and type, and an object has a lifetime and can hold a value. In <code>int score{95};</code>, <code>int</code> is the type, <code>score</code> the name, and <code>95</code> the initial value.</p>
+
+        <h3>Memory Addresses, Byte Sizes &amp; <code>sizeof</code></h3>
+        <p>Modern computer memory is <strong>byte-addressable</strong>: every individual byte (8 bits) in RAM has a unique numeric address, conventionally displayed in hexadecimal (e.g., <code>0x7ffee4b28a4c</code>). When you declare a 4-byte <code>int</code>, it occupies 4 consecutive byte addresses, and its address (retrieved via the address-of operator <code>&amp;</code>) is the address of its first byte.</p>
+
+        <div class="info-card">
+          <strong>C++ Standard Size Guarantee (ISO/IEC 14882)</strong>
+          <p><code>1 == sizeof(char) &lt;= sizeof(short) &lt;= sizeof(int) &lt;= sizeof(long) &lt;= sizeof(long long)</code></p>
+          <p><code>sizeof</code> is a compile-time operator returning <code>std::size_t</code> (an unsigned integer type) measured in C++ bytes, where 1 byte = <code>CHAR_BIT</code> bits (8 bits on virtually all modern hardware).</p>
+        </div>
+
+        <pre data-filename="memory_layout.cpp"><code>#include &lt;iostream&gt;
+#include &lt;cstddef&gt;   // std::size_t
+
+int main()
+{
+    char grade{'A'};               // Reserves 1 byte (0x41 in ASCII)
+    int sensor_id{4096};           // Reserves 4 contiguous bytes (typical)
+    double voltage{3.30};          // Reserves 8 contiguous bytes (IEEE 754)
+
+    // sizeof evaluates at compile time and returns std::size_t
+    std::size_t int_bytes{sizeof(sensor_id)};
+
+    std::cout &lt;&lt; "sensor_id value:   " &lt;&lt; sensor_id &lt;&lt; '\n';
+    std::cout &lt;&lt; "sensor_id size:    " &lt;&lt; int_bytes &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; "sensor_id address: " &lt;&lt; &amp;sensor_id &lt;&lt; '\n'; // Hex RAM address
+}</code></pre>
+        <p>Initialize objects when declared. A plain local <code>int score;</code> has an indeterminate value (residual bits on the stack); reading it before assigning one is Undefined Behavior. Names are case-sensitive, and scope controls where a name is visible.</p>
+      </section>
+
+      <section class="content-section" id="initialization">
+        <div class="section-number">02</div>
+        <h2>2. Initialization: Copy, Direct, Value &amp; Brace <code>{}</code> Safety</h2>
+        <p>C++ provides multiple ways to initialize variables. Local (automatic) variables left uninitialized contain <strong>indeterminate garbage bits</strong> left over in stack memory—reading them triggers <strong>Undefined Behavior (UB)</strong>. Modern C++ (C++11 onward) strongly favors <strong>Brace / List Initialization (<code>{}</code>)</strong> because it is uniform across types and <strong>forbids narrowing conversions</strong> at compile time.</p>
+
+        <div class="term-grid">
+          <article class="term-card card-rose">
+            <div class="card-head">
+              <h4>1. Default Initialization</h4>
+              <span class="badge badge-rose">Avoid on Stack</span>
+            </div>
+            <p><code>int count;</code></p>
+            <p>Stack variables hold arbitrary residual RAM bits (garbage). Global/static variables are zero-initialized automatically.</p>
+          </article>
+          <article class="term-card card-amber">
+            <div class="card-head">
+              <h4>2. Copy &amp; Direct Init</h4>
+              <span class="badge badge-amber">Allows Narrowing</span>
+            </div>
+            <p><code>int a = 7.9;</code> / <code>int b(7.9);</code></p>
+            <p>Copy (<code>=</code>) and Direct (<code>()</code>) silently truncate fractional parts (<code>a</code> becomes <code>7</code>) or wrap negative values into unsigned types.</p>
+          </article>
+          <article class="term-card card-cyan">
+            <div class="card-head">
+              <h4>3. Value / Zero Init</h4>
+              <span class="badge badge-cyan">Safe Zero</span>
+            </div>
+            <p><code>int total{};</code></p>
+            <p>Empty braces guarantee zero-initialization (<code>0</code>, <code>0.0</code>, <code>false</code>, or <code>nullptr</code>) for any fundamental type.</p>
+          </article>
+          <article class="term-card card-emerald">
+            <div class="card-head">
+              <h4>4. Brace / List Init (Best)</h4>
+              <span class="badge badge-emerald">Narrowing Guard</span>
+            </div>
+            <p><code>int x{7.9}; // COMPILE ERROR</code></p>
+            <p>Prevents silent data loss: rejects <code>double → int</code>, out-of-range constants, and <code>-1 → unsigned</code>.</p>
+          </article>
+        </div>
+
+        <pre data-filename="init_forms.cpp"><code>int copy = 42;       // copy-initialization
+int direct(42);      // direct-initialization
+int braces{42};      // direct-list-initialization (recommended)
+int zeroed{};        // value-initialization -> 0
+
+int count{12};
+// int tooLarge{3.14}; // compile error: narrowing conversion
+double temperature{21.5};</code></pre>
+
+        <div class="interactive-lab no-print" id="sub-init-styles">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-emerald">Interactive Lab</span>
+              <h4>Stack Memory &amp; Initialization Inspector</h4>
+            </div>
+            <span class="lab-hint">Click an initialization statement to inspect RAM:</span>
+          </div>
+          <div id="init-sim-buttons" class="lab-preset-grid">
+            <button type="button" data-preset="uninit" class="init-preset-btn active">
+              <code>int x;</code><span>Default (uninitialized)</span>
+            </button>
+            <button type="button" data-preset="zero" class="init-preset-btn">
+              <code>int x{};</code><span>Value / Zero init</span>
+            </button>
+            <button type="button" data-preset="copy_narrow" class="init-preset-btn">
+              <code>int x = 7.9;</code><span>Copy init (narrowing)</span>
+            </button>
+            <button type="button" data-preset="brace_narrow" class="init-preset-btn">
+              <code>int x{7.9};</code><span>Brace init (protected)</span>
+            </button>
+          </div>
+          <div class="lab-ram-panel">
+            <div class="lab-ram-left">
+              <div class="lab-sublabel">4-Byte Stack Frame (<code>sizeof(int) == 4</code>, Little-Endian)</div>
+              <div id="init-ram-boxes" class="ram-boxes-grid"></div>
+            </div>
+            <div class="lab-ram-right">
+              <div class="lab-sublabel">Compiler &amp; Runtime Verdict</div>
+              <div id="init-verdict" class="lab-verdict"></div>
+            </div>
+          </div>
+        </div>
+
+        <p>Copy and direct initialization can differ for class types, especially with <code>explicit</code> constructors. Braces also have special class-constructor rules that we will study with classes.</p>
+        <div class="warning-card">
+          <strong>Declaration is different from assignment.</strong>
+          <p><code>int count{3};</code> creates and initializes an object. <code>count = 4;</code> changes an existing object's value.</p>
+        </div>
+      </section>
+
+      <section class="content-section" id="fundamental">
+        <div class="section-number">03</div>
+        <h2>3. Fundamental &amp; Fixed-Width Data Types</h2>
+        <p>Fundamental types are built into C++ for booleans, characters, integers, floating-point numbers, <code>void</code>, and <code>std::nullptr_t</code>. Because the C++ standard specifies only <em>minimum</em> bit widths for classic integer types (causing <code>long</code> to be 4 bytes on Windows 64-bit LLP64 vs. 8 bytes on Linux/macOS LP64), C++11 introduced exact-width aliases in <code>&lt;cstdint&gt;</code>.</p>
+
+        <table>
+          <thead>
+            <tr><th>Group</th><th>Types</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Boolean</td><td><code>bool</code></td><td><code>true</code> or <code>false</code></td></tr>
+            <tr><td>Character</td><td><code>char</code>, <code>char8_t</code>, <code>char16_t</code>, <code>char32_t</code>, <code>wchar_t</code></td><td>Character / code-unit storage</td></tr>
+            <tr><td>Signed integer</td><td><code>short</code>, <code>int</code>, <code>long</code>, <code>long long</code></td><td>Whole numbers including negatives</td></tr>
+            <tr><td>Unsigned integer</td><td><code>unsigned int</code>, etc.</td><td>Nonnegative integer domain (modulo 2<sup>N</sup>)</td></tr>
+            <tr><td>Floating point</td><td><code>float</code>, <code>double</code>, <code>long double</code></td><td>Approximate real-number calculations</td></tr>
+            <tr><td>Special</td><td><code>void</code>, <code>std::nullptr_t</code></td><td>Empty return / untyped pointer; type-safe null pointer</td></tr>
+          </tbody>
+        </table>
+
+        <div class="interactive-lab" id="sub-type-matrix">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-cyan">Interactive Matrix</span>
+              <h4>Interactive C++ Type Comparison Matrix</h4>
+              <p class="lab-subcopy">Filter by category, signedness, or switch 64-bit platform data models to inspect exact sizes and ranges.</p>
+            </div>
+            <div class="toggle-group no-print">
+              <button type="button" data-model="LP64" class="model-toggle-btn active">LP64 (Linux / macOS)</button>
+              <button type="button" data-model="LLP64" class="model-toggle-btn">LLP64 (Windows x64)</button>
+            </div>
+          </div>
+
+          <div class="filter-bar no-print">
+            <div id="type-cat-filters" class="pill-group">
+              <button type="button" data-cat="all" class="cat-pill active">All Types</button>
+              <button type="button" data-cat="integer" class="cat-pill">Integers</button>
+              <button type="button" data-cat="fixed" class="cat-pill">Fixed-Width &lt;cstdint&gt;</button>
+              <button type="button" data-cat="float" class="cat-pill">Floating-Point</button>
+              <button type="button" data-cat="char_special" class="cat-pill">Char &amp; Special</button>
+            </div>
+            <div id="type-sign-filters" class="pill-group">
+              <span class="filter-label">Sign:</span>
+              <button type="button" data-sign="all" class="sign-pill active">All</button>
+              <button type="button" data-sign="signed" class="sign-pill">Signed</button>
+              <button type="button" data-sign="unsigned" class="sign-pill">Unsigned</button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type / Keyword</th>
+                  <th>Category</th>
+                  <th>Size (Bytes / Bits)</th>
+                  <th>Exact Value Range / Precision</th>
+                  <th>Primary Use Case</th>
+                </tr>
+              </thead>
+              <tbody id="type-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="note">For a deeper look at how these types behave, continue to the <a href="../part-02/index.html#overview">focused Data Types lesson with examples, debugging practice, and a quiz →</a></p>
+      </section>
+
+      <section class="content-section" id="integers">
+        <div class="section-number">04</div>
+        <h2>4. Integer Types, <code>&lt;cstdint&gt;</code> &amp; Their Ranges</h2>
+        <p>The standard guarantees minimum ranges and the ordering <code>short</code> ≤ <code>int</code> ≤ <code>long</code> ≤ <code>long long</code>. Actual ranges can be wider.</p>
+
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Minimum range guarantee</th><th>Often seen</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>short</code></td><td>At least −32,767 to 32,767</td><td>16 bits</td></tr>
+            <tr><td><code>int</code></td><td>At least −32,767 to 32,767</td><td>32 bits</td></tr>
+            <tr><td><code>long</code></td><td>At least −2,147,483,647 to 2,147,483,647</td><td>32 bits Windows (LLP64); 64-bit Linux/macOS (LP64)</td></tr>
+            <tr><td><code>long long</code></td><td>At least −9,223,372,036,854,775,807 to +9,223,372,036,854,775,807</td><td>64 bits</td></tr>
+          </tbody>
+        </table>
+
+        <div class="term-grid" id="sub-cstdint">
+          <article class="term-card card-violet">
+            <h4><code>#include &lt;cstdint&gt;</code> Fixed-Width Rules</h4>
+            <ul>
+              <li><code>int32_t / uint32_t</code>: Guaranteed exactly 32 bits (4 bytes) with two's complement representation (when the implementation provides an exact-width match).</li>
+              <li><code>int64_t / uint64_t</code>: Guaranteed 64 bits—essential for timestamps, file offsets, and large counters where <code>long</code> might be 32 bits on Windows.</li>
+            </ul>
+            <div class="warning-card">
+              <strong>Watch out for <code>int8_t</code> / <code>uint8_t</code>!</strong>
+              <p>They are almost always aliases for <code>signed char</code> and <code>unsigned char</code>. Printing them with <code>std::cout</code> outputs an ASCII character instead of a number unless cast via <code>+val</code> or <code>static_cast&lt;int&gt;(val)</code>!</p>
+            </div>
+          </article>
+          <article class="term-card card-emerald">
+            <h4>Type Modifiers &amp; Special Fundamental Types</h4>
+            <ul>
+              <li><code>signed / unsigned</code>: Signed is default for <code>short</code>, <code>int</code>, <code>long</code>, <code>long long</code>. Plain <code>char</code> is a distinct 3rd type whose signedness is implementation-defined!</li>
+              <li><code>void</code>: Incomplete type representing "no value" (functions returning nothing or untyped <code>void*</code> pointers). Cannot declare a variable of type <code>void</code>.</li>
+              <li><code>std::nullptr_t</code>: Type of the pointer literal <code>nullptr</code> (<code>&lt;cstddef&gt;</code>), same size as a pointer (<code>sizeof(void*)</code>).</li>
+            </ul>
+          </article>
+        </div>
+
+        <p>Unsigned arithmetic is modulo one more than its maximum value. Signed overflow is not guaranteed to wrap; an out-of-range signed arithmetic result has undefined behavior.</p>
+        <pre data-filename="fixed_width.cpp"><code>#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::int32_t packetValue{1200}; // exact-width 32-bit signed int
+    std::uint8_t byteFlag{65};      // often aliases unsigned char!
+
+    std::cout &lt;&lt; packetValue &lt;&lt; '\n';
+    std::cout &lt;&lt; static_cast&lt;int&gt;(byteFlag) &lt;&lt; '\n'; // prints 65 instead of 'A'
+}</code></pre>
+      </section>
+
+      <section class="content-section" id="number-systems">
+        <div class="section-number">05</div>
+        <h2>5. Number Systems &amp; Integer Literals</h2>
+        <p>Inside silicon hardware, transistors operate as binary switches (<code>0</code> = ~0V OFF, <code>1</code> = high voltage ON). In base <em>b</em>, each position has weight <em>b</em> raised to that position's power. Decimal, hexadecimal, octal, and binary literals in C++ are merely <strong>different source-code spellings for the exact same underlying binary integer</strong>.</p>
+
+        <div class="term-grid">
+          <article class="term-card">
+            <div class="card-head"><h4>Base 10 (Decimal)</h4><span class="badge">Default</span></div>
+            <p><code>int d{42};</code></p>
+            <p>No prefix. Digits <code>0–9</code>. Never start a decimal literal with <code>0</code>!</p>
+          </article>
+          <article class="term-card card-cyan">
+            <div class="card-head"><h4>Base 16 (Hexadecimal)</h4><span class="badge badge-cyan">0x / 0X</span></div>
+            <p><code>int h{0x2A};</code></p>
+            <p>Prefix <code>0x</code> or <code>0X</code>. Digits <code>0–9, A–F</code>. 1 hex digit = exactly 4 bits (1 nibble).</p>
+          </article>
+          <article class="term-card card-emerald">
+            <div class="card-head"><h4>Base 2 (Binary, C++14)</h4><span class="badge badge-emerald">0b / 0B</span></div>
+            <p><code>int b{0b10'1010};</code></p>
+            <p>Prefix <code>0b</code> or <code>0B</code>. Single quote <code>'</code> digit separators group bits cleanly.</p>
+          </article>
+          <article class="term-card card-rose">
+            <div class="card-head"><h4>Base 8 (Octal)</h4><span class="badge badge-rose">Leading 0</span></div>
+            <p><code>int o{052};</code></p>
+            <p>Leading <code>0</code>. Digits <code>0–7</code>. 1 octal digit = 3 bits (Unix <code>chmod 755</code>).</p>
+          </article>
+        </div>
+
+        <p>The base changes how a literal is written in source code, not the integer value stored. Every line below prints <code>15</code> / <code>42</code> because the default output format is decimal:</p>
+        <pre data-filename="number_bases_io.cpp"><code>#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+#include &lt;bitset&gt;
+#include &lt;print&gt;
+
+int main()
+{
+    // All four variables store the exact same binary value (decimal 42)
+    int dec_val{42};
+    int hex_val{0x2A};
+    int oct_val{052};
+    int bin_val{0b0010'1010}; // binary literals and digit separators: C++14
+
+    // C++23 &lt;print&gt; formatting
+    std::println("Dec: {}, Hex: {:#X}, Oct: {:#o}, Bin: {:#b}",
+                 dec_val, hex_val, oct_val, bin_val);
+
+    // Stream manipulators (std::hex and std::oct are sticky/modal!)
+    std::cout &lt;&lt; std::showbase
+              &lt;&lt; "Dec: " &lt;&lt; std::dec &lt;&lt; dec_val &lt;&lt; '\n'   // 42
+              &lt;&lt; "Hex: " &lt;&lt; std::hex &lt;&lt; hex_val &lt;&lt; '\n'   // 0x2a
+              &lt;&lt; "Oct: " &lt;&lt; std::oct &lt;&lt; oct_val &lt;&lt; '\n'   // 052
+              &lt;&lt; std::dec;                                // Reset stream back to decimal
+
+    // std::cout lacks std::bin; use std::bitset&lt;N&gt; (or C++23 std::println("{:#b}", val))
+    std::cout &lt;&lt; "Bin: 0b" &lt;&lt; std::bitset&lt;8&gt;(bin_val) &lt;&lt; '\n'; // 0b00101010
+}</code></pre>
+
+        <h3>Place values: binary to decimal</h3>
+        <p>For <code>1011₂</code>, multiply each digit by its place value and add the results:</p>
+        <table>
+          <thead><tr><th>Binary digit</th><th>1</th><th>0</th><th>1</th><th>1</th></tr></thead>
+          <tbody>
+            <tr><th>Place value</th><td>2³ = 8</td><td>2² = 4</td><td>2¹ = 2</td><td>2⁰ = 1</td></tr>
+            <tr><th>Contribution</th><td>8</td><td>0</td><td>2</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <p>So <code>1011₂ = 8 + 0 + 2 + 1 = 11₁₀</code>. Binary carries to the next place after <code>1</code>: <code>0, 1, 10, 11, 100, 101, 110, 111, 1000</code>.</p>
+
+        <h3>Bits, bytes, and ranges</h3>
+        <p>A bit has two possible states. <em>n</em> bits have <code>2ⁿ</code> possible patterns. An 8-bit unsigned integer type has 256 values from 0 through 255: counting includes zero, so the maximum is not 256. For an 8-bit signed two's-complement type, the range is −128 through 127.</p>
+        <div class="note-card">
+          <strong>C++ byte note</strong>
+          <p>Two hexadecimal digits represent eight bits. That is one byte on common systems with 8-bit bytes. In C++, a byte is <code>sizeof(char)</code> and can contain more than eight bits; check <code>CHAR_BIT</code> rather than assuming.</p>
+        </div>
+
+        <h3>Printing values in different bases (C++23 <code>&lt;print&gt;</code> &amp; iostreams)</h3>
+        <p>C++23's <code>&lt;print&gt;</code> functions support binary, octal, and hexadecimal integer presentation. The <code>#</code> alternate form adds the standard prefix: <code>0b</code> for binary, <code>0</code> for octal, and <code>0x</code> for hexadecimal (so <code>std::println("{:#o}", 240)</code> outputs <code>0360</code>, not <code>0o360</code>).</p>
+        <table>
+          <thead><tr><th>Format</th><th>Result style</th></tr></thead>
+          <tbody>
+            <tr><td><code>{}</code> or <code>{:d}</code></td><td>Decimal</td></tr>
+            <tr><td><code>{:b}</code> / <code>{:#b}</code></td><td>Binary digits / binary with <code>0b</code></td></tr>
+            <tr><td><code>{:o}</code> / <code>{:#o}</code></td><td>Octal digits / octal with leading <code>0</code></td></tr>
+            <tr><td><code>{:x}</code> / <code>{:#x}</code></td><td>Lowercase hexadecimal / with <code>0x</code></td></tr>
+            <tr><td><code>{:X}</code> / <code>{:#X}</code></td><td>Uppercase hexadecimal / with <code>0X</code></td></tr>
+          </tbody>
+        </table>
+        <p>With iostreams, <code>std::dec</code>, <code>std::oct</code>, and <code>std::hex</code> select decimal, octal, and hexadecimal output. These manipulators persist on the stream until changed. There is no standard <code>std::bin</code> manipulator; use <code>std::bitset&lt;N&gt;</code> or C++23 formatting for binary output.</p>
+
+        <div class="interactive-lab no-print" id="sub-base-converter">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-cyan">Interactive Tool</span>
+              <h4>Live Base Converter &amp; Bit-Layout Visualizer</h4>
+              <p class="lab-subcopy">Type a number in any base OR click individual bits in the register below to toggle bits live.</p>
+            </div>
+            <div class="toggle-group">
+              <button type="button" data-bits="8" class="bit-width-btn active">8-bit</button>
+              <button type="button" data-bits="16" class="bit-width-btn">16-bit</button>
+              <button type="button" data-bits="32" class="bit-width-btn">32-bit</button>
+            </div>
+          </div>
+
+          <div class="converter-inputs">
+            <div>
+              <label for="conv-dec">Decimal (Unsigned)</label>
+              <input id="conv-dec" type="text" value="42">
+            </div>
+            <div>
+              <label for="conv-hex">Hexadecimal (0x)</label>
+              <input id="conv-hex" type="text" value="0x2A">
+            </div>
+            <div>
+              <label for="conv-oct">Octal (0)</label>
+              <input id="conv-oct" type="text" value="052">
+            </div>
+            <div>
+              <label for="conv-bin">Binary (0b)</label>
+              <input id="conv-bin" type="text" value="0b00101010">
+            </div>
+          </div>
+
+          <div class="bit-register-panel">
+            <div class="bit-toolbar">
+              <span>Click any bit cell to flip <code>0 ↔ 1</code>:</span>
+              <div class="bit-ops">
+                <button id="btn-bit-zero" type="button">Clear (0)</button>
+                <button id="btn-bit-invert" type="button">Bitwise NOT (~)</button>
+                <button id="btn-bit-shl" type="button">&lt;&lt; 1</button>
+                <button id="btn-bit-shr" type="button">&gt;&gt; 1</button>
+              </div>
+            </div>
+            <div id="bit-grid-container" class="bit-grid-container"></div>
+            <div class="bit-interp-grid">
+              <div class="bit-interp-card"><span>Unsigned Value:</span> <strong id="interp-unsigned" class="accent-emerald">42</strong></div>
+              <div class="bit-interp-card"><span>Signed (Two's Comp):</span> <strong id="interp-signed" class="accent-rose">+42</strong></div>
+              <div class="bit-interp-card"><span>C++14 Literal:</span> <strong id="interp-literal" class="accent-cyan">0b0010'1010</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="octal">
+        <div class="section-number">06</div>
+        <h2>6. Octal Numbers (Base 8)</h2>
+        <p>Octal uses the digits <code>0</code> through <code>7</code>. A C++ integer literal with a leading zero is interpreted as octal:</p>
+        <pre data-filename="octal_literals.cpp"><code>int decimalSeventeen{17};
+int octalSeventeen{017};  // decimal value 15
+int octalEight{010};      // decimal value 8
+int octalSixteen{020};    // decimal value 16
+int octalSixtyThree{077}; // decimal value 63</code></pre>
+        <p>Each position is a power of eight. For example, <code>17₈ = 1 × 8 + 7 × 1 = 15₁₀</code>. The leading zero is not decorative: <code>17</code> and <code>017</code> have different values.</p>
+
+        <h3>One octal digit corresponds to three bits</h3>
+        <table>
+          <thead><tr><th>Binary</th><th>Octal</th><th>Binary</th><th>Octal</th></tr></thead>
+          <tbody>
+            <tr><td><code>000</code></td><td>0</td><td><code>100</code></td><td>4</td></tr>
+            <tr><td><code>001</code></td><td>1</td><td><code>101</code></td><td>5</td></tr>
+            <tr><td><code>010</code></td><td>2</td><td><code>110</code></td><td>6</td></tr>
+            <tr><td><code>011</code></td><td>3</td><td><code>111</code></td><td>7</td></tr>
+          </tbody>
+        </table>
+        <p>Group binary digits in threes from the right: <code>111101₂ → 111 101 → 7 5 → 75₈</code>. Add leading zero bits to the left if needed to complete the first group.</p>
+
+        <h3>Where octal appears: Unix permissions</h3>
+        <p>Unix-like systems commonly express file permissions with octal digits. Each digit combines read (<code>4</code>), write (<code>2</code>), and execute (<code>1</code>) bits. For example, <code>7 = 4 + 2 + 1</code> means <code>rwx</code>; <code>5 = 4 + 0 + 1</code> means <code>r-x</code>. Thus permission mode <code>755</code> is commonly described as <code>rwxr-xr-x</code>. The shell command <code>chmod 755 file.sh</code> uses this convention; it is an operating-system tool, not C++ syntax.</p>
+        <pre data-filename="octal_permissions.cpp"><code>#include &lt;iostream&gt;
+
+int main()
+{
+    int permissionMode{0755};
+    std::cout &lt;&lt; std::dec &lt;&lt; permissionMode &lt;&lt; '\n';
+    std::cout &lt;&lt; std::oct &lt;&lt; permissionMode &lt;&lt; '\n'; // prints 755
+}</code></pre>
+        <p>Here <code>0755</code> is an octal source literal. The later <code>std::oct</code> manipulator formats the same stored integer in base 8.</p>
+      </section>
+
+      <section class="content-section" id="hexadecimal">
+        <div class="section-number">07</div>
+        <h2>7. Hexadecimal Numbers (Base 16)</h2>
+        <p>Hexadecimal uses sixteen symbols: <code>0</code>–<code>9</code> and <code>A</code>–<code>F</code> (lowercase letters are also accepted). The letters represent decimal values 10 through 15. C++ hexadecimal integer literals start with <code>0x</code> or <code>0X</code>.</p>
+        <table>
+          <thead><tr><th>Hex digit</th><th>Binary nibble</th><th>Decimal value</th><th>Hex digit</th><th>Binary nibble</th><th>Decimal value</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td><code>0000</code></td><td>0</td><td>8</td><td><code>1000</code></td><td>8</td></tr>
+            <tr><td>1</td><td><code>0001</code></td><td>1</td><td>9</td><td><code>1001</code></td><td>9</td></tr>
+            <tr><td>2</td><td><code>0010</code></td><td>2</td><td>A</td><td><code>1010</code></td><td>10</td></tr>
+            <tr><td>3</td><td><code>0011</code></td><td>3</td><td>B</td><td><code>1011</code></td><td>11</td></tr>
+            <tr><td>4</td><td><code>0100</code></td><td>4</td><td>C</td><td><code>1100</code></td><td>12</td></tr>
+            <tr><td>5</td><td><code>0101</code></td><td>5</td><td>D</td><td><code>1101</code></td><td>13</td></tr>
+            <tr><td>6</td><td><code>0110</code></td><td>6</td><td>E</td><td><code>1110</code></td><td>14</td></tr>
+            <tr><td>7</td><td><code>0111</code></td><td>7</td><td>F</td><td><code>1111</code></td><td>15</td></tr>
+          </tbody>
+        </table>
+        <h3>Why hexadecimal is compact</h3>
+        <p>One hexadecimal digit represents exactly four bits (a <em>nibble</em>). Group binary digits in fours from the right: <code>11110000₂ → 1111 0000 → F 0 → F0₁₆</code>. So <code>11110000₂ = 0xF0</code>. On systems with 8-bit bytes, two hex digits describe one byte.</p>
+        <p>Hexadecimal is useful in debugger output, bit patterns, color values such as <code>#FF5733</code>, and hashes. It is a compact notation; a hexadecimal integer still has an ordinary integer value in C++.</p>
+        <pre data-filename="hex_io.cpp"><code>#include &lt;iostream&gt;
+
+int main()
+{
+    int value{42};
+    std::cout &lt;&lt; std::dec &lt;&lt; value &lt;&lt; '\n';
+    std::cout &lt;&lt; std::hex &lt;&lt; value &lt;&lt; '\n';       // 2a
+    std::cout &lt;&lt; std::showbase &lt;&lt; value &lt;&lt; '\n';  // 0x2a
+}</code></pre>
+        <p>With C++23 formatting, <code>std::println("{:#x}", value)</code> prints a lowercase prefixed form; <code>{:#X}</code> uses uppercase digits and prefix. <code>std::hex</code> and <code>std::showbase</code> affect display, not the stored value, and their settings persist until reset.</p>
+      </section>
+
+      <section class="content-section" id="floating">
+        <div class="section-number">08</div>
+        <h2>8. Floating-Point Types &amp; IEEE 754 Binary Representation</h2>
+        <p><code>float</code>, <code>double</code>, and <code>long double</code> represent approximate real numbers. Exact representation and precision vary by implementation; <code>double</code> is the usual general-purpose choice. Hardware only stores raw bits—floating-point types (<code>float</code> = 32-bit binary32, <code>double</code> = 64-bit binary64) encode numbers in scientific binary notation: <code>(-1)^Sign × 1.Mantissa × 2^(Exponent - Bias)</code>.</p>
+
+        <pre data-filename="floating_point.cpp"><code>#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    double price{19.95};
+    float rate{0.15f};
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2) &lt;&lt; price &lt;&lt; '\n';
+    std::cout &lt;&lt; rate &lt;&lt; '\n';
+}</code></pre>
+
+        <div class="interactive-lab" id="sub-ieee754">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-cyan">Floating-Point Representation</span>
+              <h4>IEEE 754 Binary Floating-Point &amp; Precision Limits</h4>
+            </div>
+          </div>
+
+          <div class="ieee-arch-list">
+            <div class="ieee-arch-card">
+              <div class="ieee-arch-meta">
+                <strong>float (IEEE 754 binary32 — 32 bits / 4 bytes)</strong>
+                <span>~7 decimal digits precision</span>
+              </div>
+              <div class="ieee-bar">
+                <div class="ieee-seg seg-sign" style="width:8%" title="Sign Bit"><span>S</span><small>1b</small></div>
+                <div class="ieee-seg seg-exp" style="width:25%" title="Exponent (Bias 127)"><span>Exponent</span><small>8 bits (Bias 127)</small></div>
+                <div class="ieee-seg seg-mant" style="width:67%" title="Mantissa / Significand"><span>Mantissa (Fraction)</span><small>23 bits (+1 implicit leading bit)</small></div>
+              </div>
+            </div>
+
+            <div class="ieee-arch-card">
+              <div class="ieee-arch-meta">
+                <strong>double (IEEE 754 binary64 — 64 bits / 8 bytes)</strong>
+                <span class="accent-emerald">~15–17 decimal digits precision (Default choice)</span>
+              </div>
+              <div class="ieee-bar">
+                <div class="ieee-seg seg-sign" style="width:5%"><span>S</span><small>1b</small></div>
+                <div class="ieee-seg seg-exp" style="width:18%"><span>Exp</span><small>11b (1023)</small></div>
+                <div class="ieee-seg seg-mant" style="width:77%"><span>Mantissa (Significand)</span><small>52 bits (+1 implicit leading bit)</small></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ieee-inspector no-print">
+            <div class="bit-toolbar">
+              <span class="lab-eyebrow accent-cyan">Interactive IEEE 754 Bit Inspector</span>
+              <div class="bit-ops">
+                <button type="button" data-fval="0.1" class="ieee-preset">0.1f (Repeating!)</button>
+                <button type="button" data-fval="-13.25" class="ieee-preset">-13.25f</button>
+                <button type="button" data-fval="Infinity" class="ieee-preset">+inf</button>
+                <button type="button" data-fval="NaN" class="ieee-preset">NaN</button>
+              </div>
+            </div>
+            <div class="ieee-fields-grid">
+              <div class="ieee-field-box box-rose">
+                <small>Sign Bit (1b)</small>
+                <div id="ieee-sign">0 (+)</div>
+              </div>
+              <div class="ieee-field-box box-amber">
+                <small>Exponent Bits (8b)</small>
+                <div id="ieee-exp">01111011 (123 - 127 = -4)</div>
+              </div>
+              <div class="ieee-field-box box-cyan">
+                <small>Mantissa Bits (23b)</small>
+                <div id="ieee-mant">10011001100110011001101</div>
+              </div>
+            </div>
+            <div id="ieee-note" class="lab-verdict-box"></div>
+          </div>
+        </div>
+
+        <p>Many decimal fractions (such as <code>0.1</code>) cannot be represented finitely in binary floating point. Avoid direct equality tests (<code>==</code>) after inexact calculations. Financial calculations need a deliberate representation (such as integer cents) and rounding policy.</p>
+      </section>
+
+      <section class="content-section" id="characters">
+        <div class="section-number">09</div>
+        <h2>9. Character Types</h2>
+        <p><code>char</code> stores one code unit and is also a small integer type. Plain <code>char</code> is a distinct type that may behave as signed or unsigned depending on the implementation.</p>
+        <table>
+          <thead><tr><th>Type</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td><code>char</code></td><td>Ordinary narrow character / code unit (1 byte).</td></tr>
+            <tr><td><code>char8_t</code></td><td>UTF-8 code unit (C++20).</td></tr>
+            <tr><td><code>char16_t</code></td><td>UTF-16 code unit.</td></tr>
+            <tr><td><code>char32_t</code></td><td>UTF-32 code unit.</td></tr>
+            <tr><td><code>wchar_t</code></td><td>Wide character type; size and encoding role vary.</td></tr>
+          </tbody>
+        </table>
+        <p>A character type stores code units; it does not promise that a terminal can display every character. Unicode encoding and text processing are separate topics.</p>
+      </section>
+
+      <section class="content-section" id="boolean">
+        <div class="section-number">10</div>
+        <h2>10. Boolean Type</h2>
+        <p><code>bool</code> has exactly two values: <code>true</code> (1) and <code>false</code> (0). Streams print them as 1 or 0 by default; <code>std::boolalpha</code> requests the words.</p>
+        <pre data-filename="boolean_type.cpp"><code>#include &lt;iostream&gt;
+
+int main()
+{
+    int score{82};
+    bool passed{score &gt;= 50};
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; passed &lt;&lt; '\n';
+}</code></pre>
+        <p>Prefer clear comparisons over relying on implicit conversions to <code>bool</code>.</p>
+      </section>
+
+      <section class="content-section" id="auto">
+        <div class="section-number">11</div>
+        <h2>11. <code>auto</code> and Type Deduction</h2>
+        <p><code>auto</code> asks the compiler to deduce a type from the initializer. The initializer is required and the type is fixed at compile time.</p>
+        <pre data-filename="auto_deduction.cpp"><code>auto count{3};          // int
+auto ratio{0.5};        // double
+const int limit{10};
+auto copy{limit};       // int: a separate object
+const auto fixed{limit}; // const int
+auto&amp; reference{limit}; // const int&amp;</code></pre>
+        <p>By-value <code>auto</code> generally drops top-level const and references. Add qualifiers explicitly when they matter. Use <code>auto</code> when it clarifies code; spell out types when the type is important and not obvious.</p>
+        <p class="note">Want to explore type deduction, string literals, and verification tools in more depth? <a href="../part-03/index.html#overview">Open the optional <code>auto</code> and references deep dive →</a></p>
+      </section>
+
+      <section class="content-section" id="decltype">
+        <div class="section-number">12</div>
+        <h2>12. <code>decltype</code></h2>
+        <p><code>decltype(expression)</code> determines a type without evaluating the expression. For a plain unparenthesized variable name, it gives the declared type. Other expressions follow rules that account for value category.</p>
+        <pre data-filename="decltype_demo.cpp"><code>int main()
+{
+    int count{4};
+    decltype(count) another{7};     // int
+    decltype((count)) alias{count}; // int&amp;: parenthesized lvalue
+    alias = 9;                      // count is now 9
+    (void)another;
+}</code></pre>
+        <p>The extra parentheses matter. <code>decltype</code> is useful when preserving an expression's exact type; it appears often in generic code.</p>
+      </section>
+
+      <section class="content-section" id="const">
+        <div class="section-number">13</div>
+        <h2>13. <code>const</code> and <code>constexpr</code></h2>
+        <p><code>const</code> prevents modification through that name after initialization; the initializer may be evaluated at runtime. A <code>constexpr</code> variable is const and must be initialized with a constant expression.</p>
+        <pre data-filename="const_constexpr.cpp"><code>int readValue() { return 42; }
+
+int main()
+{
+    const int runtimeLimit{readValue()}; // fixed after runtime read
+    constexpr int bufferSize{256};       // compile-time constant
+    (void)runtimeLimit;
+}
+
+constexpr int square(int n) { return n * n; }
+constexpr int answer{square(6)};         // evaluated at compile time
+int input{6};
+int result{square(input)};               // constexpr function can run at runtime</code></pre>
+        <p>Prefer <code>const</code> when a value should not change, and <code>constexpr</code> when compile-time evaluation is required or useful. They are related but not interchangeable.</p>
+      </section>
+
+      <section class="content-section" id="consteval">
+        <div class="section-number">14</div>
+        <h2>14. <code>consteval</code> and <code>constinit</code> (C++20)</h2>
+        <div class="term-grid">
+          <article class="term-card">
+            <h4><code>consteval</code></h4>
+            <p>Declares an immediate function: every potentially evaluated call must produce a compile-time constant.</p>
+          </article>
+          <article class="term-card">
+            <h4><code>constinit</code></h4>
+            <p>Requires constant initialization of a static or thread-local variable. It does not make that variable immutable.</p>
+          </article>
+        </div>
+        <pre data-filename="consteval_constinit.cpp"><code>consteval int squareNow(int n) { return n * n; }
+constexpr int fiveSquared{squareNow(5)};
+constinit int startupCount{0}; // static storage, may change later
+
+int main()
+{
+    startupCount = 1;
+    return fiveSquared == 25 ? 0 : 1;
+}</code></pre>
+        <p><code>constinit</code> does not imply <code>const</code> and does not make a variable usable in constant expressions. The two keywords solve different problems.</p>
+      </section>
+
+      <section class="content-section" id="aliases">
+        <div class="section-number">15</div>
+        <h2>15. Type Aliases and <code>using</code></h2>
+        <p>A type alias gives another name to an existing type. It does not create a distinct type.</p>
+        <pre data-filename="type_aliases.cpp"><code>using UserId = unsigned long long;
+using Score = int;
+
+int main()
+{
+    UserId id{1001};
+    Score points{90};
+    (void)id;
+    (void)points;
+}</code></pre>
+        <p>The <code>using</code> form is readable even when aliases become more complex. A class or enum can create a stronger type distinction when needed.</p>
+      </section>
+
+      <section class="content-section" id="limits">
+        <div class="section-number">16</div>
+        <h2>16. <code>std::numeric_limits</code></h2>
+        <p>The <code>&lt;limits&gt;</code> header reports arithmetic type properties for this implementation.</p>
+        <pre data-filename="numeric_limits.cpp"><code>#include &lt;iostream&gt;
+#include &lt;limits&gt;
+
+int main()
+{
+    std::cout &lt;&lt; std::numeric_limits&lt;int&gt;::lowest() &lt;&lt; '\n';
+    std::cout &lt;&lt; std::numeric_limits&lt;int&gt;::max() &lt;&lt; '\n';
+    std::cout &lt;&lt; std::numeric_limits&lt;double&gt;::digits10 &lt;&lt; '\n';
+}</code></pre>
+        <p>For floating-point types, <code>lowest()</code> is the most negative finite value; <code>min()</code> means the smallest positive normalized value. For integer types, <code>min()</code> is the minimum value.</p>
+      </section>
+
+      <section class="content-section" id="representation">
+        <div class="section-number">17</div>
+        <h2>17. Type Sizes, Alignment &amp; Two's Complement Representation</h2>
+        <p><code>sizeof(T)</code> reports the size in C++ bytes. A byte is the size of a <code>char</code> and need not contain exactly eight bits; <code>CHAR_BIT</code> from <code>&lt;climits&gt;</code> reports the bit count. <code>alignof(T)</code> reports an alignment requirement. These properties vary across implementations, and class objects can contain padding.</p>
+        <pre data-filename="size_alignment.cpp"><code>#include &lt;climits&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; CHAR_BIT &lt;&lt; " bits per byte\n";
+    std::cout &lt;&lt; sizeof(int) &lt;&lt; " bytes in int\n";
+    std::cout &lt;&lt; alignof(double) &lt;&lt; " byte alignment for double\n";
+}</code></pre>
+
+        <div class="interactive-lab" id="sub-twos-complement">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-rose">Signed Integers (Mandated in C++20)</span>
+              <h4>Two's Complement Representation</h4>
+              <p class="lab-subcopy">In an <code>N</code>-bit Two's Complement integer, the Most Significant Bit (MSB, bit <code>N-1</code>) carries a negative weight of <code>-2<sup>N-1</sup></code>, while all remaining bits carry positive weights (<code>+2<sup>k</sup></code>). Because <code>0</code> occupies one positive bit pattern (<code>00000000</code>), an 8-bit signed integer spans <strong>-128 to +127</strong> (asymmetric by 1).</p>
+            </div>
+          </div>
+
+          <div class="twos-panel">
+            <div class="twos-slider-row">
+              <label for="twos-slider">Adjust 8-bit Signed Value (<code>int8_t</code>): <span id="twos-val-badge" class="badge badge-rose">-42</span></label>
+              <input id="twos-slider" type="range" min="-128" max="127" value="-42" class="no-print">
+            </div>
+            <div id="twos-bit-boxes" class="twos-bit-boxes"></div>
+            <div id="twos-derivation" class="twos-derivation"></div>
+          </div>
+        </div>
+
+        <p>Since C++20, signed integer types use two's-complement representation. That does not make signed overflow wrap around; exceeding the signed range remains undefined behavior. Do not infer portable file or network formats from in-memory layout.</p>
+      </section>
+
+      <section class="content-section" id="mistakes">
+        <div class="section-number">18</div>
+        <h2>Common Pitfalls &amp; Best Practices</h2>
+
+        <div class="accordion-controls no-print">
+          <span>Click any pitfall card below to inspect the root cause and defensive fix:</span>
+          <div class="bit-ops">
+            <button id="expand-all-btn" type="button">Expand All</button>
+            <button id="collapse-all-btn" type="button">Collapse All</button>
+          </div>
+        </div>
+
+        <div class="accordion-stack">
+          <div class="accordion-card card-rose">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title">
+                <span class="badge badge-rose">PITFALL 01</span>
+                <strong>Signed Integer Overflow (UB) vs. Unsigned Wraparound</strong>
+              </div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p><strong class="accent-rose">Signed Overflow is Undefined Behavior (UB):</strong> Exceeding <code>INT_MAX</code> (2,147,483,647) allows optimizing compilers to assume overflow never happens and remove safety checks entirely.</p>
+              <p><strong class="accent-amber">Unsigned Wraparound (Modulo 2<sup>N</sup>):</strong> Unsigned integers wrap around cleanly, which causes subtle bugs when subtracting below zero—especially with <code>auto</code> and the <code>u</code> suffix:</p>
+              <pre data-filename="unsigned_wrap.cpp"><code>auto loyalty_points{10u};           // Deduced as unsigned int!
+auto remaining{loyalty_points - 20}; // Wraps to 4,294,967,286 (no error!)</code></pre>
+            </div>
+          </div>
+
+          <div class="accordion-card card-amber">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title">
+                <span class="badge badge-amber">PITFALL 02</span>
+                <strong>Accidental Octal Leading Zeros</strong>
+              </div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p>Aligning numbers visually with leading zeros silently switches C++ into <strong class="accent-amber">Base-8 (Octal)</strong> mode:</p>
+              <pre data-filename="octal_trap.cpp"><code>int jan{012};   // Octal 12 = Decimal 10!
+int code{065};  // Octal 65 = Decimal 53!
+// int err{089}; // COMPILE ERROR: '8' and '9' are invalid octal digits</code></pre>
+            </div>
+          </div>
+
+          <div class="accordion-card card-violet">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title">
+                <span class="badge badge-violet">PITFALL 03</span>
+                <strong>Silent Narrowing Conversions &amp; Integer Promotion</strong>
+              </div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p>Types smaller than <code>int</code> (<code>bool</code>, <code>char</code>, <code>short</code>) are implicitly promoted to <code>int</code> before any arithmetic or bitwise operation. Assigning a wider type with <code>=</code> truncates silently—always use <code>{}</code> and <code>static_cast&lt;T&gt;(expr)</code> when conversion is intentional.</p>
+              <pre data-filename="narrowing_fix.cpp"><code>double price{19.99};
+int truncated_bad = price;                   // Silently becomes 19
+int explicit_ok{static_cast&lt;int&gt;(price)};    // Explicitly documented truncation</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-grid">
+          <article class="error-card"><span class="error-tag warning">Initialization</span><h3>Reading an uninitialized local</h3><p>Initialize built-in locals before reading them.</p></article>
+          <article class="error-card"><span class="error-tag logic">Literal</span><h3>Thinking leading zero is decorative</h3><p><code>010</code> is octal eight, not decimal ten.</p></article>
+          <article class="error-card"><span class="error-tag type">Portability</span><h3>Assuming <code>long</code> is always 64 bits</h3><p>Widths vary by implementation and data model (LP64 vs LLP64).</p></article>
+          <article class="error-card"><span class="error-tag type">Numeric</span><h3>Expecting decimal fractions to be exact</h3><p>Binary floating point approximates many decimal fractions.</p></article>
+          <article class="error-card"><span class="error-tag logic">Constants</span><h3>Equating <code>const</code> and <code>constexpr</code></h3><p>One prevents modification through a name; the other requires compile-time constant-expression initialization.</p></article>
+          <article class="error-card"><span class="error-tag warning">Types</span><h3>Using <code>auto</code> without checking deduction</h3><p>Inspect the initializer and qualifiers.</p></article>
+        </div>
+      </section>
+
+      <section class="content-section" id="exercises">
+        <div class="section-number">19</div>
+        <h2>Exercises and Debugging Challenges</h2>
+        <p class="note">Try these before opening hints. Ask for a hint if you get stuck.</p>
+        <h3>1. Declaration practice</h3>
+        <p>Declare a count, approximate measurement, character, and readiness flag. Choose types and explain why.</p>
+        <h3>2. Initialization</h3>
+        <p>Write one value with copy, direct, and brace initialization. Try a fractional value in braces and explain the compiler diagnostic.</p>
+        <h3>3. Convert between bases</h3>
+        <p>Work these out by hand before checking the Live Base Converter above: <code>1010₂</code> to decimal; <code>25₁₀</code> to binary; <code>255₁₀</code> to hexadecimal; <code>0x2A</code> to binary; <code>17₈</code> to decimal; and <code>75₈</code> to binary. Then write decimal 42 as a C++ binary, octal, and hexadecimal literal. What is the value of <code>052</code>?</p>
+        <h3>4. Type deduction</h3>
+        <p>For <code>const int value{3};</code>, predict the types of <code>auto a=value;</code>, <code>const auto b=value;</code>, <code>auto&amp; c=value;</code>, <code>decltype(value) d{};</code>, and <code>decltype((value)) e=value;</code>.</p>
+        <h3>5. Debugging: surprising octal</h3>
+        <pre data-filename="debug_octal.cpp"><code>int roomNumber{010};
+std::cout &lt;&lt; roomNumber &lt;&lt; '\n';</code></pre>
+        <p>The programmer expects decimal 10. Explain the literal's value and fix it without changing the intended value.</p>
+        <details class="solution"><summary>Show a hint</summary><p>Check the first character of the literal. A leading zero marks octal.</p></details>
+        <h3>6. Debugging: narrowing initialization</h3>
+        <pre data-filename="debug_narrowing.cpp"><code>int percentage{98.5};</code></pre>
+        <p>Why is this rejected? Choose a type for the intended data and decide whether truncating the fraction is appropriate.</p>
+        <details class="solution"><summary>Show a hint</summary><p>Decide whether percentages in this application may be fractional. Braces diagnose possible information loss.</p></details>
+        <h3>7. Investigation</h3>
+        <p>Print <code>sizeof</code>, <code>alignof</code>, and <code>numeric_limits&lt;T&gt;::max()</code> for the signed integer types. Compare actual results with the standard's minimum guarantees.</p>
+      </section>
+
+      <section class="content-section" id="summary">
+        <div class="section-number">20</div>
+        <h2>Revision Notes &amp; Quick-Reference Cheat Sheet</h2>
+        <table>
+          <thead><tr><th>Concept</th><th>Remember</th></tr></thead>
+          <tbody>
+            <tr><td>Initialization</td><td>Initialize at declaration; braces <code>{}</code> reject narrowing.</td></tr>
+            <tr><td>Integer widths</td><td>The standard specifies minimum ranges; use <code>&lt;cstdint&gt;</code> for exact portable widths.</td></tr>
+            <tr><td>Number bases</td><td>Decimal: no prefix; binary: <code>0b</code> since C++14; octal: leading <code>0</code>; hexadecimal: <code>0x</code>. One octal digit = 3 bits; one hex digit = 4 bits.</td></tr>
+            <tr><td>Low-level encoding</td><td>C++20 mandates two's complement for signed integers; floats follow IEEE 754 (values are approximate).</td></tr>
+            <tr><td><code>auto</code> / <code>decltype</code></td><td>Deduce types from initializers / expressions according to distinct rules.</td></tr>
+            <tr><td>Constants</td><td><code>const</code> prevents modification; <code>constexpr</code> requires constant expression; <code>consteval</code> forces calls at compile time; <code>constinit</code> requires static initialization.</td></tr>
+            <tr><td>Representation</td><td>Use <code>sizeof</code>, <code>alignof</code>, and <code>std::numeric_limits</code>; avoid platform assumptions.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="cheat-sheet-card">
+          <div class="cheat-sheet-header">
+            <h3><span class="accent-cyan">⌘</span> Quick-Reference Cheat Sheet</h3>
+            <span>C++17 / C++20 / C++23</span>
+          </div>
+          <div class="cheat-sheet-grid">
+            <div class="cheat-box">
+              <div class="cheat-title accent-cyan">Literal Prefixes &amp; Suffixes</div>
+              <div><span>Binary:</span> <code class="accent-emerald">0b1010'1100</code></div>
+              <div><span>Octal:</span> <code class="accent-amber">0755</code></div>
+              <div><span>Hex:</span> <code class="accent-cyan">0xFF00'ABCD</code></div>
+              <div><span>Unsigned / Long:</span> <code class="accent-violet">42U, 42L, 42ULL</code></div>
+              <div><span>Float / Long Dbl:</span> <code class="accent-rose">3.14f, 3.14L</code></div>
+            </div>
+            <div class="cheat-box">
+              <div class="cheat-title accent-emerald">I/O Base Formatting</div>
+              <div><span>Prefix toggle:</span> <code>std::showbase</code></div>
+              <div><span>Radix modes:</span> <code class="accent-cyan">std::dec / hex / oct</code></div>
+              <div><span>Binary stream:</span> <code class="accent-emerald">std::bitset&lt;8&gt;(x)</code></div>
+              <div><span>C++23 println:</span> <code class="accent-amber">"{:#x} {:#b}"</code></div>
+            </div>
+            <div class="cheat-box">
+              <div class="cheat-title accent-violet">Golden Rules</div>
+              <div>✓ Always initialize: <code class="accent-emerald">int x{};</code></div>
+              <div>✓ Prefer <code class="accent-cyan">double</code> over <code class="accent-cyan">float</code></div>
+              <div>✓ Use <code class="accent-violet">int32_t / int64_t</code> for ABI/files</div>
+              <div>✓ Use <code class="accent-amber">static_cast&lt;T&gt;()</code>, never C-casts</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section quiz-section" id="quiz">
+        <div class="section-number">21</div>
+        <h2>Quick Quiz</h2>
+        <p>Choose one answer per question, then check your score.</p>
+        <form id="quizForm">
+          <fieldset><legend>1. What is the value of <code>010</code>?</legend><label><input type="radio" name="q1" value="a"> Decimal 10</label><label><input type="radio" name="q1" value="b"> Decimal 8</label><label><input type="radio" name="q1" value="c"> Invalid syntax</label></fieldset>
+          <fieldset><legend>2. Which prefix is hexadecimal?</legend><label><input type="radio" name="q2" value="a"> <code>0b</code></label><label><input type="radio" name="q2" value="b"> <code>0x</code></label><label><input type="radio" name="q2" value="c"> <code>0d</code></label></fieldset>
+          <fieldset><legend>3. What do braces help prevent?</legend><label><input type="radio" name="q3" value="a"> Narrowing conversions</label><label><input type="radio" name="q3" value="b"> All runtime errors</label><label><input type="radio" name="q3" value="c"> Type deduction</label></fieldset>
+          <fieldset><legend>4. What does <code>constinit</code> require?</legend><label><input type="radio" name="q4" value="a"> Immutable variable</label><label><input type="radio" name="q4" value="b"> Constant initialization for static/thread-local variable</label><label><input type="radio" name="q4" value="c"> Function-only usage</label></fieldset>
+          <fieldset><legend>5. What does <code>numeric_limits&lt;int&gt;::max()</code> report?</legend><label><input type="radio" name="q5" value="a"> Maximum int value for this implementation</label><label><input type="radio" name="q5" value="b"> Same maximum on every implementation</label><label><input type="radio" name="q5" value="c"> Size in bytes</label></fieldset>
+          <fieldset><legend>6. Which is true?</legend><label><input type="radio" name="q6" value="a"> const and constexpr mean the same thing</label><label><input type="radio" name="q6" value="b"> const can be initialized at runtime; constexpr needs constant-expression initialization</label><label><input type="radio" name="q6" value="c"> constexpr is mutable</label></fieldset>
+          <fieldset><legend>7. What base is <code>0x2A</code>?</legend><label><input type="radio" name="q7" value="a"> Base 8</label><label><input type="radio" name="q7" value="b"> Base 10</label><label><input type="radio" name="q7" value="c"> Base 16</label></fieldset>
+          <fieldset><legend>8. Does <code>sizeof(int)</code> always equal four?</legend><label><input type="radio" name="q8" value="a"> Yes</label><label><input type="radio" name="q8" value="b"> No, it can vary by implementation</label><label><input type="radio" name="q8" value="c"> It is always two</label></fieldset>
+          <fieldset><legend>9. How many bits correspond to one hexadecimal digit?</legend><label><input type="radio" name="q9" value="a"> 3</label><label><input type="radio" name="q9" value="b"> 4</label><label><input type="radio" name="q9" value="c"> 8</label></fieldset>
+          <fieldset><legend>10. Which statement about standard C++ stream manipulators is correct?</legend><label><input type="radio" name="q10" value="a"> <code>std::bin</code> selects binary output</label><label><input type="radio" name="q10" value="b"> There is no standard binary stream manipulator</label><label><input type="radio" name="q10" value="c"> <code>std::hex</code> changes the integer's stored value</label></fieldset>
+          <button class="primary-button" type="submit">Check answers</button>
+          <p class="quiz-result" id="quizResult" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="content-section" id="references">
+        <div class="section-number">22</div>
+        <h2>References and Further Reading</h2>
+        <p>These references document language and library rules; this lesson paraphrases them with beginner-oriented examples.</p>
+        <ul class="reference-list">
+          <li><a href="https://en.cppreference.com/w/cpp/language/initialization" target="_blank" rel="noopener">cppreference: initialization</a> and <a href="https://en.cppreference.com/w/cpp/language/list_initialization" target="_blank" rel="noopener">list initialization</a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/language/types" target="_blank" rel="noopener">cppreference: fundamental types and ranges</a> and <a href="https://en.cppreference.com/w/cpp/types/integer" target="_blank" rel="noopener">fixed-width integer types (&lt;cstdint&gt;)</a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/language/integer_literal" target="_blank" rel="noopener">cppreference: integer literals (decimal, binary, octal, hexadecimal)</a> and <a href="https://en.cppreference.com/w/cpp/utility/format/spec" target="_blank" rel="noopener">standard format specifications</a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/language/auto" target="_blank" rel="noopener"><code>auto</code></a> and <a href="https://en.cppreference.com/w/cpp/language/decltype" target="_blank" rel="noopener"><code>decltype</code></a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/language/constexpr" target="_blank" rel="noopener"><code>constexpr</code></a>, <a href="https://en.cppreference.com/w/cpp/language/consteval" target="_blank" rel="noopener"><code>consteval</code></a>, <a href="https://en.cppreference.com/w/cpp/language/constinit" target="_blank" rel="noopener"><code>constinit</code></a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/types/numeric_limits" target="_blank" rel="noopener">cppreference: <code>std::numeric_limits</code></a>.</li>
+        </ul>
+      </section>
+
+      <nav class="course-pagination" aria-label="Course navigation">
+        <a class="pagination-item" href="../../chapter-02/part-01/index.html#overview"><small>Previous</small><strong>Chapter 02 — Basic Input and Output ←</strong></a>
+        <a class="pagination-item pagination-next" href="../part-02/index.html#overview"><small>Next</small><strong>Chapter 03 — Data Types in C++ →</strong></a>
+      </nav>
+    </main>
+  </div>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+  <footer class="page-footer">
+    <p>Chapter 03 — Variables, Constants and Data Types</p>
+    <p>Next: Chapter 03 — Data Types in C++</p>
+  </footer>
+</body>
+</html>

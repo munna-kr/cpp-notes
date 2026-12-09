@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="One-page C++23 quick revision cheat sheet for Chapter 03: variables, initialization, data types, number systems, deduction, constants and representation.">
+  <meta name="theme-color" content="#101216">
+  <title>Chapter 03 Quick Revision Cheat Sheet | C++ Learning Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress"></div>
+<header class="site-header"><div class="brand"><span class="brand-mark">C++</span><div><strong>C++ Learning Notes</strong><small>Modern C++23 · GCC · Ubuntu</small></div></div><div class="header-actions"><a class="header-button home-button" href="../../index.html" aria-label="Return to course homepage">⌂ Home</a><button id="themeToggle" class="header-button" type="button">☀ Light</button><button id="printButton" class="header-button" type="button">Print / PDF</button></div></header>
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰ Contents</button>
+<div class="page-layout">
+<aside class="sidebar" id="sidebar"><div class="sidebar-heading">CHAPTER 03 · QUICK REFERENCE</div><h2>Variables, Constants and Data Types</h2><p class="sidebar-description">A compact review of the chapter’s key rules, syntax, and portability reminders.</p><nav id="chapterNav" aria-label="Cheat sheet contents"><a href="#declarations">Declarations and initialization</a><a href="#types">Fundamental and integer types</a><a href="#numbers">Number systems</a><a href="#floating">Floating point, characters, bool</a><a href="#deduction">Deduction and constants</a><a href="#limits">Limits and representation</a><a href="#self-check">Fast self-check</a><a href="#references">References</a></nav><div class="sidebar-footer"><span>Study progress</span><div class="progress-track"><div id="sidebarProgress"></div></div><small id="progressText">Reading progress: 0%</small></div></aside>
+<main class="main-content">
+<section class="hero" id="overview"><div class="hero-content"><span class="chapter-label">C++ COURSE / CHAPTER 03 · QUICK REVISION</span><h1>Chapter 03 Cheat Sheet</h1><p>Variables, constants, and data types — essential C++23 syntax and rules on one page.</p><div class="hero-tags"><span>C++23</span><span>Quick revision</span><span>Print friendly</span></div><div class="progress-container"><div class="progress-bar" id="heroProgressBar"></div></div><small id="heroProgressText">Reading progress: 0%</small></div></section>
+
+<section class="content-section" id="declarations"><h2>1. Declarations and Initialization</h2><p>A declaration introduces a name and type; initialization gives a new object its first value. Initialize objects when they are created.</p><pre><code>int copy = 42;       // copy-initialization
+int direct(42);      // direct-initialization
+int braces{42};      // direct-list-initialization
+int count{};         // initialized to 0</code></pre><ul><li>Braces reject many narrowing conversions: <code>int n{3.14};</code> is ill-formed.</li><li>Assignment changes an existing object: <code>count = 5;</code>.</li><li>A built-in local such as <code>int n;</code> is not safely readable before initialization.</li></ul></section>
+
+<section class="content-section" id="types"><h2>2. Fundamental and Integer Types</h2><table><thead><tr><th>Family</th><th>Common types</th><th>Quick reminder</th></tr></thead><tbody><tr><td>Boolean</td><td><code>bool</code></td><td><code>true</code> or <code>false</code>; size is implementation-defined.</td></tr><tr><td>Character</td><td><code>char</code>, <code>char8_t</code>, <code>char16_t</code>, <code>char32_t</code>, <code>wchar_t</code></td><td>Character/code-unit types; encoding and widths vary.</td></tr><tr><td>Signed integer</td><td><code>short</code>, <code>int</code>, <code>long</code>, <code>long long</code></td><td>Whole-number values including negatives.</td></tr><tr><td>Unsigned integer</td><td><code>unsigned int</code>, etc.</td><td>Nonnegative values including zero; arithmetic wraps modulo its range.</td></tr><tr><td>Floating point</td><td><code>float</code>, <code>double</code>, <code>long double</code></td><td>Approximate real values; <code>double</code> is the common default.</td></tr></tbody></table><p><code>short</code>, <code>long</code>, and <code>long long</code> express minimum range/width guarantees, not portable “smaller/faster” knobs. Exact sizes depend on implementation.</p><pre><code>short smallRange{12};
+int generalCount{42};
+long long largeCount{8'350'000'000LL};
+unsigned int zeroOrMore{0U};</code></pre></section>
+
+<section class="content-section" id="numbers"><h2>3. Number Systems and Integer Literals</h2><table><thead><tr><th>Base</th><th>Digits</th><th>C++ prefix/example</th></tr></thead><tbody><tr><td>Binary (2)</td><td>0–1</td><td><code>0b1010</code> (C++14)</td></tr><tr><td>Octal (8)</td><td>0–7</td><td><code>012</code> means decimal 10</td></tr><tr><td>Decimal (10)</td><td>0–9</td><td><code>10</code></td></tr><tr><td>Hexadecimal (16)</td><td>0–9, A–F</td><td><code>0xA</code> means decimal 10</td></tr></tbody></table><p>The prefix changes how the literal is written, not the stored integer. A leading zero means octal; <code>09</code> is invalid. Digit separators such as <code>1'000</code> improve readability (C++14).</p><pre><code>int decimal{15};
+int octal{017};
+int hex{0x0F};
+int binary{0b1111}; // all have value 15</code></pre><p>One hex digit maps to four bits; one octal digit maps to three bits.</p></section>
+
+<section class="content-section" id="floating"><h2>4. Floating Point, Characters, and <code>bool</code></h2><ul><li><strong>Floating literals:</strong> <code>12.5</code> is <code>double</code>; <code>0.15F</code> is <code>float</code>; <code>0.1L</code> is <code>long double</code>. <code>3.4e13</code> means 3.4 × 10<sup>13</sup>.</li><li>Floating point is approximate. Precision means significant digits, not fixed digits after the decimal. Formatting changes display, not the stored value.</li><li><strong>Characters:</strong> <code>'A'</code> is a character literal; <code>"Ada"</code> is a string literal. Use <code>std::string</code> for an owning string; it is a library class.</li><li><code>char</code> occupies one C++ byte; a byte need not be eight bits. Plain <code>char</code> may be signed or unsigned.</li><li><code>bool</code> has exactly <code>true</code> and <code>false</code>; do not assume a particular <code>sizeof(bool)</code>.</li></ul><pre><code>double price{19.95};
+float rate{0.15F};
+long double extended{0.1L};
+char initial{'A'};
+std::string name{"Ada"};</code></pre></section>
+
+<section class="content-section" id="deduction"><h2>5. Type Deduction and Constants</h2><pre><code>auto itemCount{42};        // int
+auto ratio{0.5};           // double
+auto label{"Ready"};      // const char* (not std::string)
+const auto fixed{itemCount}; // const int
+auto&amp; alias{fixed};        // const int&amp;
+decltype(itemCount) copy{7}; // int</code></pre><ul><li><code>auto</code> deduces at compile time from an initializer; it does not change type later.</li><li>By-value <code>auto</code> usually drops top-level <code>const</code> and reference; add <code>const</code> or <code>&amp;</code> when needed.</li><li><code>decltype(name)</code> gives the declared type; <code>decltype((name))</code> reflects the expression’s value category (an lvalue gives a reference).</li><li><code>const</code> means not modifiable through that name; <code>constexpr</code> requires a constant-expression initializer.</li><li><code>consteval</code> (C++20) requires immediate compile-time evaluation. <code>constinit</code> (C++20) requires static/thread-local constant initialization; it does not make an object const.</li></ul><pre><code>using UserId = unsigned long long;
+constexpr int bufferSize{256};
+consteval int square(int n) { return n * n; }
+constinit int startupCount{0}; // static storage; still mutable</code></pre></section>
+
+<section class="content-section" id="limits"><h2>6. Limits, Size, Alignment, Representation</h2><pre><code>#include &lt;climits&gt;
+#include &lt;limits&gt;
+
+std::numeric_limits&lt;int&gt;::min();  // minimum int
+std::numeric_limits&lt;int&gt;::max();  // maximum int
+std::numeric_limits&lt;double&gt;::lowest(); // most negative finite value
+sizeof(int);                       // size in C++ bytes
+alignof(double);                   // alignment requirement
+CHAR_BIT;                          // bits per C++ byte</code></pre><ul><li>For floating types, <code>min()</code> is the smallest positive normalized value; use <code>lowest()</code> for the most negative finite value.</li><li>Sizes, alignments, and representations may be implementation-dependent. Check with <code>sizeof</code>, <code>alignof</code>, and <code>std::numeric_limits</code>.</li><li>Since C++20, signed integers use two’s-complement representation; signed overflow is still undefined behavior.</li><li>Exact-width aliases such as <code>std::int32_t</code> exist only if the implementation provides a matching type.</li></ul><p class="note">Compile with <code>g++ -std=c++23 -Wall -Wextra -Wpedantic file.cpp -o program</code>. Library features such as <code>&lt;print&gt;</code> also depend on standard-library support.</p></section>
+
+<section class="content-section" id="self-check"><h2>7. Fast Self-Check</h2><ol><li>Does the initializer make your chosen <code>auto</code> type obvious?</li><li>Could an integer literal with a leading zero accidentally be octal?</li><li>Are you relying on an implementation size without checking it?</li><li>Could a floating-point value be approximate where exact decimal arithmetic matters?</li><li>Have all local variables been initialized before use?</li><li>Are you distinguishing language guarantees from conventions?</li></ol><p>Need the full explanation, examples, exercises, and quizzes? Return to the <a href="../part-01/index.html#overview">Chapter 03 lesson</a> or open the <a href="../part-02/index.html#overview">Data Types Deep Dive</a> and <a href="../part-03/index.html#overview"><code>auto</code> Deep Dive</a>.</p></section>
+
+<section class="content-section" id="references"><h2>References</h2><p>For precise rules and version notes, see cppreference: <a href="https://en.cppreference.com/w/cpp/language/types" target="_blank" rel="noopener">fundamental types</a>, <a href="https://en.cppreference.com/w/cpp/language/initialization" target="_blank" rel="noopener">initialization</a>, <a href="https://en.cppreference.com/w/cpp/language/integer_literal" target="_blank" rel="noopener">integer literals</a>, <a href="https://en.cppreference.com/w/cpp/language/auto" target="_blank" rel="noopener"><code>auto</code></a>, <a href="https://en.cppreference.com/w/cpp/language/decltype" target="_blank" rel="noopener"><code>decltype</code></a>, <a href="https://en.cppreference.com/w/cpp/types/numeric_limits" target="_blank" rel="noopener"><code>std::numeric_limits</code></a>, and <a href="https://en.cppreference.com/w/cpp/language/sizeof" target="_blank" rel="noopener"><code>sizeof</code></a>.</p></section>
+<nav class="course-pagination" aria-label="Course navigation"><a class="pagination-item" href="../part-01/index.html#overview"><small>Chapter</small><strong>Chapter 03 — Full Notes ←</strong></a><a class="pagination-item pagination-next" href="../../index.html#chapter-04-operators-and-expressions"><small>Next</small><strong>Chapter 04 — Operators and Expressions →</strong></a></nav>
+</main></div><button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button><footer class="page-footer"><p>Chapter 03 — Quick Revision Cheat Sheet</p></footer>
+</body></html>
