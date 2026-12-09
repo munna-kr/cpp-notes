@@ -66,3 +66,7 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+#local files
+cpp-course-preface.html
+.gitignore
