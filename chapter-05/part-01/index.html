@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chapter 05 Modern C++23 notes: statement categories, block scope and lifetime, if/else if/else, nested conditions, C++17 init-statements, if constexpr, C++23 if consteval, switch and [[fallthrough]], while, do-while, for, range-based for, jump statements, and debugging workflows.">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Chapter 05 — Control Flow | C++ Learning Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark">C++</span>
+      <div>
+        <strong>C++ Learning Notes</strong>
+        <small>Modern C++23 · GCC · Ubuntu</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="header-button home-button" href="../../index.html">⌂ Home</a>
+      <button id="themeToggle" class="header-button" type="button">☀ Light</button>
+      <button id="printButton" class="header-button" type="button">Print / PDF</button>
+    </div>
+  </header>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰ Contents</button>
+
+  <div class="page-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-heading">CHAPTER 05 · CONTROL FLOW</div>
+      <h2>Control Flow</h2>
+      <p class="sidebar-description">Block scope, conditional branching, <code>switch</code>, <code>if constexpr</code>, <code>if consteval</code>, loops, jump statements, and debugging.</p>
+      <nav id="chapterNav" aria-label="Chapter contents">
+        <a href="#goals">Learning Goals</a>
+        <a href="#statements">1. C++ Statement Categories</a>
+        <a href="#scope">2. Block Scope &amp; Lifetime</a>
+        <a href="#if-else">3. if, else if, else &amp; Nesting</a>
+        <a href="#init-statements">4. if &amp; switch Initializers (C++17)</a>
+        <a href="#if-constexpr">5. if constexpr &amp; if consteval</a>
+        <a href="#switch">6. switch &amp; [[fallthrough]]</a>
+        <a href="#while">7. while Loops</a>
+        <a href="#do-while">8. do-while Loops</a>
+        <a href="#for">9. for &amp; Nested Loops</a>
+        <a href="#range-for">10. Range-Based for Loops</a>
+        <a href="#jumps">11. break, continue, goto &amp; return</a>
+        <a href="#mistakes">12. Common Pitfalls &amp; Best Practices</a>
+        <a href="#exercises">13. Practice Exercises &amp; Debugging</a>
+        <a href="#lab">14. Practical Debugging Lab</a>
+        <a href="#summary">15. Revision Notes &amp; Cheat Sheet</a>
+        <a href="#quiz">16. Quick Quiz</a>
+        <a href="#references">17. References</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span>Study progress</span>
+        <div class="progress-track"><div id="sidebarProgress"></div></div>
+        <small id="progressText">Reading progress: 0%</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="hero hero-grid" id="overview">
+        <div class="hero-content">
+          <span class="chapter-label">C++ COURSE / CHAPTER 05 · STAGE I — FOUNDATIONS</span>
+          <h1>Statements, Branching &amp; <span class="gradient-text">Control Flow</span></h1>
+          <p>Directing execution paths with block-scoped variables, <code>if</code> ladders, <code>switch</code> tables, compile-time <code>if constexpr</code> / <code>if consteval</code>, entry/exit-controlled loops, range-based iteration, and jump statements.</p>
+          <div class="hero-tags">
+            <span>C++23</span>
+            <span>Block Scope</span>
+            <span>if / switch (C++17)</span>
+            <span>if constexpr</span>
+            <span>if consteval (C++23)</span>
+            <span>Loops &amp; Ranges</span>
+            <span>break / continue</span>
+          </div>
+          <div class="arch-strip">
+            <div class="arch-card">
+              <div class="arch-label">Scope Rule</div>
+              <div class="arch-value accent-cyan">Block { ... } Lifetime</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">C++17 Selection</div>
+              <div class="arch-value accent-emerald">if (init; cond)</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">Exit-Controlled</div>
+              <div class="arch-value accent-amber">do { ... } while();</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">C++23 Compile-Time</div>
+              <div class="arch-value accent-violet">if consteval</div>
+            </div>
+          </div>
+          <div class="progress-container"><div class="progress-bar" id="heroProgressBar"></div></div>
+          <small id="heroProgressText">Reading progress: 0%</small>
+        </div>
+      </section>
+
+      <section class="content-section" id="goals">
+        <div class="section-number">00</div>
+        <h2>Learning Goals &amp; Prerequisites</h2>
+        <p><strong>Prerequisites:</strong> Relational, logical, and short-circuiting operators from <a href="../../chapter-04/part-01/index.html#overview">Chapter 04</a>.</p>
+        <ul>
+          <li>Identify all 8 C++ statement categories and predict block-level variable creation and destruction order.</li>
+          <li>Write unambiguous <code>if</code>/<code>else if</code>/<code>else</code> ladders and handle nested conditions without dangling-<code>else</code> bugs.</li>
+          <li>Use C++17 <code>if</code>/<code>switch</code> init-statements, <code>if constexpr</code>, and C++23 <code>if consteval</code>.</li>
+          <li>Design safe <code>switch</code> statements with <code>break;</code>, <code>[[fallthrough]];</code>, and braced variable scopes.</li>
+          <li>Choose the right loop (<code>while</code>, <code>do-while</code>, <code>for</code>, range-based <code>for</code>) and control flow with <code>break</code>, <code>continue</code>, <code>goto</code>, <code>return</code>, and <code>exit()</code>.</li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="statements">
+        <div class="section-number">01</div>
+        <h2>1. C++ Statement Categories</h2>
+        <p>A <strong>statement</strong> is a fragment of C++ code executed in sequence. C++ groups statements into eight categories:</p>
+        <ol>
+          <li><strong>Expression statements:</strong> An expression followed by <code>;</code> (or a bare <code>;</code> null statement).</li>
+          <li><strong>Compound (block) statements:</strong> Zero or more statements enclosed in <code>{ ... }</code>.</li>
+          <li><strong>Declaration statements:</strong> Statements introducing identifiers into a block.</li>
+          <li><strong>Selection statements:</strong> <code>if</code>, <code>if-else</code>, and <code>switch</code>.</li>
+          <li><strong>Iteration statements:</strong> <code>while</code>, <code>do-while</code>, <code>for</code>, and range-based <code>for</code>.</li>
+          <li><strong>Jump statements:</strong> <code>break</code>, <code>continue</code>, <code>goto</code>, and <code>return</code>.</li>
+          <li><strong>Labeled statements:</strong> Identifier labels (for <code>goto</code>), <code>case</code> labels, and <code>default</code> labels.</li>
+          <li><strong><code>try</code> blocks:</strong> Exception-handling blocks paired with <code>catch</code> handlers.</li>
+        </ol>
+      </section>
+
+      <section class="content-section" id="scope">
+        <div class="section-number">02</div>
+        <h2>2. Scope and Lifetime in Control Statements</h2>
+        <p>Every compound statement (<code>{ ... }</code>) creates its own <strong>block scope</strong>. Local variables declared inside a block—such as inside an <code>if</code> branch or a <code>while</code> loop body—are visible only inside that block (and nested inner blocks), and are destroyed automatically at the closing <code>}</code> in reverse order of construction.</p>
+        <pre data-filename="block_scope.cpp"><code>#include &lt;iostream&gt;
+
+int main()
+{
+    int age{21};
+    if (age &gt;= 18)
+    {
+        int yearsSinceAdult{age - 18}; // enters scope here
+        std::cout &lt;&lt; yearsSinceAdult &lt;&lt; '\n';
+    } // yearsSinceAdult is destroyed here
+
+    // std::cout &lt;&lt; yearsSinceAdult; // Compile error: out of scope!
+}</code></pre>
+        <p class="note">Always initialize variables with braced initialization (<code>int total{};</code>). Uninitialized locals hold indeterminate values in memory, causing unpredictable branches or loops.</p>
+      </section>
+
+      <section class="content-section" id="if-else">
+        <div class="section-number">03</div>
+        <h2>3. <code>if</code>, <code>else if</code>, <code>else</code> &amp; Nested Conditions</h2>
+        <p>Conditional expressions treat <code>0</code> as <code>false</code> and any non-zero value (including negative numbers) as <code>true</code>. When chaining mutually exclusive branches in an <code>if-else-if</code> ladder, conditions are tested top-to-bottom and only the first matching branch runs.</p>
+        <pre data-filename="if_ladder.cpp"><code>if (age &gt; 65) {
+    // Senior logic (most specific first!)
+} else if (age &gt;= 18) {
+    // Adult logic
+} else if (age &gt; 0) {
+    // Child logic
+} else {
+    // Invalid age
+}</code></pre>
+
+        <h3 id="nested">Nested Conditions &amp; the Dangling-<code>else</code> Rule</h3>
+        <p>Always order conditions from <strong>most specific to most general</strong> (if <code>age &gt; 0</code> came before <code>age &gt;= 18</code>, age <code>20</code> would wrongly match the child branch). In nested <code>if</code> statements without braces, an <code>else</code> always binds to the <em>nearest</em> inner <code>if</code> without an <code>else</code>. Wrapping every branch in <code>{ ... }</code> prevents dangling-<code>else</code> bugs completely.</p>
+      </section>
+
+      <section class="content-section" id="init-statements">
+        <div class="section-number">04</div>
+        <h2>4. <code>if</code> and <code>switch</code> with Initializer (C++17)</h2>
+        <p>Since C++17, both <code>if</code> and <code>switch</code> accept an optional init-statement before the condition, keeping helper variables tightly scoped to the selection statement:</p>
+        <pre data-filename="cpp17_initializers.cpp"><code>if (int status{checkHealth()}; status != 0)
+{
+    logError(status); // status is visible in both if and else
+}
+else
+{
+    logOk(status);
+}
+// status is out of scope here!
+
+switch (auto dev{createDevice()}; dev.state())
+{
+    case 0: /* idle */ break;
+    default: /* active */ break;
+}</code></pre>
+      </section>
+
+      <section class="content-section" id="if-constexpr">
+        <div class="section-number">05</div>
+        <h2>5. Compile-Time Branching: <code>if constexpr</code> &amp; <code>if consteval</code></h2>
+        <div class="term-grid">
+          <article class="term-card">
+            <h4><code>if constexpr</code> (C++17)</h4>
+            <p>Evaluates a compile-time constant expression and <strong>discards the untaken branch during compilation</strong>—essential in templates where the untaken branch would not even compile for some types.</p>
+          </article>
+          <article class="term-card">
+            <h4><code>if consteval</code> (C++23)</h4>
+            <p>Checks whether the current call is executing in a constant-evaluated context at compile time, letting a <code>constexpr</code> function choose a compile-time algorithm vs. a runtime one.</p>
+          </article>
+        </div>
+
+        <div class="interactive-lab" id="lab-branching">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-violet">Interactive Lab 01</span>
+              <h4>Modern C++ Branching Explorer</h4>
+              <p class="lab-subcopy">Compare C++17 init-statements, <code>if constexpr</code>, C++23 <code>if consteval</code>, and <code>switch</code> fallthrough annotations.</p>
+            </div>
+          </div>
+          <div class="bit-ops no-print">
+            <button type="button" class="branch-preset-btn active" data-branch="if_init">if (init; cond) (C++17)</button>
+            <button type="button" class="branch-preset-btn" data-branch="if_constexpr">if constexpr (C++17)</button>
+            <button type="button" class="branch-preset-btn" data-branch="if_consteval">if consteval (C++23)</button>
+            <button type="button" class="branch-preset-btn" data-branch="switch_fallthrough">switch [[fallthrough]]</button>
+          </div>
+          <div class="lab-verdict-box">
+            <pre><code id="branch-code"></code></pre>
+            <p id="branch-notes" class="lab-verdict"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="switch">
+        <div class="section-number">06</div>
+        <h2>6. Multi-Way Branching with <code>switch</code></h2>
+        <p>A <code>switch</code> statement compares an integral, enumeration, or contextually convertible class value against compile-time constant <code>case</code> labels, jumping directly to the matching label (or <code>default</code>).</p>
+        <pre data-filename="switch_example.cpp"><code>switch (bucket)
+{
+    case 0:
+        ++oneStar;
+        break;
+    case 4:
+    case 5: // Multiple empty case labels can share one block
+        ++fiveStar;
+        break;
+    default:
+        break;
+}</code></pre>
+        <ul>
+          <li><strong>Prevent accidental fallthrough:</strong> Without <code>break;</code>, execution continues straight into the next <code>case</code>. When fallthrough from a non-empty case is intentional, annotate it with <code>[[fallthrough]];</code> (C++17).</li>
+          <li><strong>Scope case variables:</strong> C++ forbids jumping past a variable's initialization into its scope. Always wrap variable declarations inside a <code>case</code> in <code>{ ... }</code> braces!</li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="while">
+        <div class="section-number">07</div>
+        <h2>7. <code>while</code> Loops (Entry-Controlled)</h2>
+        <p>A <code>while</code> loop tests its condition <strong>before</strong> entering the body (minimum 0 executions). It is ideal for <strong>sentinel-controlled loops</strong> where iteration count isn't known upfront (e.g., looping until the user enters <code>-1</code> or input fails).</p>
+        <pre data-filename="while_sentinel.cpp"><code>#include &lt;iostream&gt;
+
+int main()
+{
+    int value{};
+    int total{};
+    while (std::cin &gt;&gt; value &amp;&amp; value != -1)
+    {
+        total += value;
+    }
+    std::cout &lt;&lt; "Total: " &lt;&lt; total &lt;&lt; '\n';
+}</code></pre>
+      </section>
+
+      <section class="content-section" id="do-while">
+        <div class="section-number">08</div>
+        <h2>8. <code>do-while</code> Loops (Exit-Controlled)</h2>
+        <p>A <code>do-while</code> loop runs its body first and evaluates the condition afterward, guaranteeing <strong>at least 1 execution</strong>. Don't forget the trailing semicolon after <code>while (cond);</code>! Ideal for menus and input validation:</p>
+        <pre data-filename="do_while_menu.cpp"><code>int guess{};
+do
+{
+    std::cout &lt;&lt; "Enter a number (1-6): ";
+    std::cin &gt;&gt; guess;
+} while (guess &lt; 1 || guess &gt; 6);</code></pre>
+      </section>
+
+      <section class="content-section" id="for">
+        <div class="section-number">09</div>
+        <h2>9. <code>for</code> Loops &amp; Nested Loops</h2>
+        <p>A <code>for</code> loop consolidates initialization, condition testing, and step update: <code>for (init; condition; update)</code>. Variables declared in <code>init</code> are scoped strictly to the loop.</p>
+        <pre data-filename="for_loops.cpp"><code>// Count up by 2
+for (int i{0}; i &lt; 10; i += 2) { std::cout &lt;&lt; i &lt;&lt; ' '; }
+
+// Count down
+for (int i{5}; i &gt; 0; --i) { std::cout &lt;&lt; i &lt;&lt; ' '; }</code></pre>
+
+        <h3 id="nested-loops">Nested Loops</h3>
+        <p>You can place loops inside loops (e.g., rows and columns). Inner loop variables are inaccessible to outer loops. Note that <code>break;</code> inside an inner loop exits only that innermost loop.</p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Loop Construct</th><th>Condition Checked</th><th>Min Executions</th><th>Best Use Case</th></tr></thead>
+            <tbody>
+              <tr><td><code>while</code></td><td>Before each iteration</td><td>0</td><td>Sentinel / unknown iteration count</td></tr>
+              <tr><td><code>for</code></td><td>Before each iteration</td><td>0</td><td>Counter loops with start, bound &amp; step</td></tr>
+              <tr><td>Range-based <code>for</code></td><td>Over container/range</td><td>0</td><td>Iterating every element safely</td></tr>
+              <tr><td><code>do-while</code></td><td>After each iteration</td><td>1</td><td>Menus &amp; input validation</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="interactive-lab" id="lab-loop">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-cyan">Interactive Lab 02</span>
+              <h4>Loop Execution &amp; Jump Trace Simulator</h4>
+              <p class="lab-subcopy">Test start/limit bounds (for instance, set <code>Start = 5</code> and <code>Limit = 3</code>) to see how entry-controlled vs. exit-controlled loops behave.</p>
+            </div>
+          </div>
+          <div class="converter-inputs">
+            <div><label for="loop-start">Start <code>i</code>:</label><input id="loop-start" type="number" value="0" min="-5" max="15"></div>
+            <div><label for="loop-limit">Limit (<code>i &lt; limit</code>):</label><input id="loop-limit" type="number" value="5" min="-5" max="20"></div>
+          </div>
+          <div class="bit-ops no-print">
+            <button type="button" class="loop-preset-btn active" data-loop="for">for loop</button>
+            <button type="button" class="loop-preset-btn" data-loop="while">while loop</button>
+            <button type="button" class="loop-preset-btn" data-loop="do-while">do-while loop</button>
+            <button type="button" class="loop-preset-btn" data-loop="continue-break">continue &amp; break</button>
+          </div>
+          <div class="lab-verdict-box">
+            <pre><code id="loop-trace-output"></code></pre>
+            <p id="loop-summary" class="lab-verdict"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="range-for">
+        <div class="section-number">10</div>
+        <h2>10. Range-Based <code>for</code> Loops (C++11 &amp; C++20)</h2>
+        <p>When iterating over every element of an array, <code>std::vector</code>, or braced list, range-based <code>for</code> eliminates off-by-one index bugs:</p>
+        <pre data-filename="range_for.cpp"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector&lt;int&gt; nums{10, 20, 30, 40};
+    for (const auto&amp; n : nums) // read-only without copying
+    {
+        std::cout &lt;&lt; n &lt;&lt; ' ';
+    }
+
+    // C++20 range-based for with init-statement:
+    for (auto count{nums.size()}; const auto&amp; n : nums)
+    {
+        std::cout &lt;&lt; '(' &lt;&lt; count &lt;&lt; ':' &lt;&lt; n &lt;&lt; ") ";
+    }
+}</code></pre>
+        <p>Use <code>const auto&amp;</code> for read-only access without copying, <code>auto&amp;</code> to modify elements in place, and <code>auto&amp;&amp;</code> in generic template code.</p>
+      </section>
+
+      <section class="content-section" id="jumps">
+        <div class="section-number">11</div>
+        <h2>11. Jump Statements: <code>break</code>, <code>continue</code>, <code>goto</code>, <code>return</code> &amp; <code>exit()</code></h2>
+        <ul>
+          <li><strong><code>break;</code></strong> — Immediately terminates the innermost enclosing loop or <code>switch</code>.</li>
+          <li><strong><code>continue;</code></strong> — Skips the rest of the current loop body and jumps to the loop's update/condition check.</li>
+          <li><strong><code>goto label;</code></strong> — Unconditionally jumps within the same function. Generally avoided, though occasionally used to exit deeply nested loops. Cannot jump into a <code>try</code>/<code>catch</code>/<code>if constexpr</code> block or forward past an initialized variable's declaration.</li>
+          <li><strong><code>return expr;</code></strong> — Exits the current function and returns a value. Flowing off a non-<code>void</code> function without <code>return</code> is UB (except <code>main()</code>, which implicitly returns <code>0</code>).</li>
+          <li><strong><code>std::exit(code)</code></strong> (<code>&lt;cstdlib&gt;</code>) — Terminates the entire program immediately with <code>0</code>, <code>EXIT_SUCCESS</code>, or <code>EXIT_FAILURE</code> (automatic local variables are <em>not</em> destroyed by stack unwinding!).</li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="mistakes">
+        <div class="section-number">12</div>
+        <h2>12. Common Pitfalls &amp; Best Practices</h2>
+        <div class="accordion-controls no-print">
+          <span>Click any pitfall card to inspect the root cause and fix:</span>
+          <div class="bit-ops">
+            <button id="expand-all-btn" type="button">Expand All</button>
+            <button id="collapse-all-btn" type="button">Collapse All</button>
+          </div>
+        </div>
+        <div class="accordion-stack">
+          <div class="accordion-card card-rose">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title"><span class="badge badge-rose">PITFALL 01</span><strong>Missing <code>break;</code> in <code>switch</code> &amp; Unbraced Case Variables</strong></div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p>Forgetting <code>break;</code> causes silent fallthrough into the next case. Declaring an initialized variable directly inside a <code>case</code> without <code>{ ... }</code> braces fails to compile because later cases would jump past its initialization.</p>
+            </div>
+          </div>
+          <div class="accordion-card card-amber">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title"><span class="badge badge-amber">PITFALL 02</span><strong>Stray Semicolon After <code>if (...)</code> or <code>for (...)</code></strong></div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p>Writing <code>if (ready); { launch(); }</code> attaches a null statement <code>;</code> to the <code>if</code>, making <code>launch()</code> execute unconditionally!</p>
+            </div>
+          </div>
+          <div class="accordion-card card-violet">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title"><span class="badge badge-violet">PITFALL 03</span><strong>Infinite <code>while</code> Loops &amp; Misordered <code>else if</code> Ladders</strong></div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p>Forgetting to update the loop condition inside <code>while</code> hangs the program. Ordering broad conditions (like <code>score &gt;= 50</code>) before specific ones (<code>score &gt;= 90</code>) makes the specific branch unreachable.</p>
+            </div>
+          </div>
+        </div>
+        <div class="error-grid">
+          <article class="error-card"><span class="error-tag warning">Braces</span><h3>Dangling <code>else</code></h3><p>Always use <code>{ ... }</code> on every <code>if</code>, <code>else</code>, and loop body.</p></article>
+          <article class="error-card"><span class="error-tag logic">do-while</span><h3>Missing trailing semicolon</h3><p><code>do { ... } while (cond);</code> requires a <code>;</code> at the end.</p></article>
+          <article class="error-card"><span class="error-tag type">Range-for</span><h3>Unnecessary copies</h3><p>Use <code>const auto&amp;</code> instead of <code>auto</code> for non-trivial objects.</p></article>
+          <article class="error-card"><span class="error-tag warning">continue</span><h3>Forgetting update in <code>while</code></h3><p><code>continue</code> in a <code>while</code> loop skips statements after it—including counter increments placed at the bottom!</p></article>
+        </div>
+      </section>
+
+      <section class="content-section" id="exercises">
+        <div class="section-number">13</div>
+        <h2>13. Practice Exercises &amp; Debugging Challenges</h2>
+        <p class="note">Solve these first, then expand the solutions to verify your reasoning.</p>
+
+        <h3>1. Tiered Shipping Calculator (Beginner)</h3>
+        <p>Write an <code>if / else if / else</code> ladder for package weight <code>w</code>: free if <code>w &lt;= 0</code> (invalid), <code>$5</code> if <code>w &lt;= 2</code>, <code>$12</code> if <code>w &lt;= 10</code>, and <code>$25</code> above <code>10</code>. Ensure conditions are ordered properly.</p>
+        <details class="solution"><summary>Show solution</summary>
+        <pre data-filename="ex_shipping.cpp"><code>if (w &lt;= 0.0)      std::cout &lt;&lt; "Invalid weight\n";
+else if (w &lt;= 2.0) std::cout &lt;&lt; "$5\n";
+else if (w &lt;= 10.0) std::cout &lt;&lt; "$12\n";
+else               std::cout &lt;&lt; "$25\n";</code></pre></details>
+
+        <h3>2. C++17 Init-Statement Scope Check (Beginner)</h3>
+        <p>Rewrite <code>int x = getCode(); if (x != 0) { ... }</code> using a C++17 <code>if</code> init-statement so <code>x</code> cannot be accessed afterward.</p>
+        <details class="solution"><summary>Show solution</summary><p><code>if (int x{getCode()}; x != 0) { /* use x */ }</code></p></details>
+
+        <h3>3. Menu Validation with <code>do-while</code> (Beginner)</h3>
+        <p>Write a loop that repeatedly asks the user for a menu option between <code>1</code> and <code>4</code> until a valid choice is entered.</p>
+        <details class="solution"><summary>Show solution</summary>
+        <pre data-filename="ex_menu.cpp"><code>int choice{};
+do {
+    std::cout &lt;&lt; "Select option (1-4): ";
+    std::cin &gt;&gt; choice;
+} while (choice &lt; 1 || choice &gt; 4);</code></pre></details>
+
+        <h3>4. Multiplication Grid with Nested Loops (Intermediate)</h3>
+        <p>Use nested <code>for</code> loops to print a <code>5 x 5</code> multiplication table, skipping any product divisible by <code>4</code> using <code>continue;</code>.</p>
+        <details class="solution"><summary>Show solution</summary>
+        <pre data-filename="ex_grid.cpp"><code>for (int r{1}; r &lt;= 5; ++r) {
+    for (int c{1}; c &lt;= 5; ++c) {
+        int prod{r * c};
+        if (prod % 4 == 0) continue;
+        std::cout &lt;&lt; prod &lt;&lt; '\t';
+    }
+    std::cout &lt;&lt; '\n';
+}</code></pre></details>
+
+        <h3>5. Range-Based <code>for</code> Sum &amp; Max (Intermediate)</h3>
+        <p>Given <code>std::vector&lt;int&gt; scores{78, 92, 65, 88, 95};</code>, compute the sum and maximum score using a range-based <code>for</code> loop with <code>const auto&amp;</code>.</p>
+        <details class="solution"><summary>Show solution</summary>
+        <pre data-filename="ex_range.cpp"><code>int sum{};
+int best{scores.front()};
+for (const auto&amp; s : scores) {
+    sum += s;
+    if (s &gt; best) best = s;
+}</code></pre></details>
+
+        <h3>6. Breaking Out of Nested Loops Cleanly (Intermediate)</h3>
+        <p>Explain why a single <code>break;</code> inside a 2D search loop only exits the inner loop, and demonstrate two ways to exit both loops (a boolean flag / early <code>return</code> in a helper function, or labeled <code>goto</code>).</p>
+        <details class="solution"><summary>Show answer</summary><p><code>break;</code> targets only the innermost enclosing loop. Prefer extracting the nested search into a helper function and using <code>return</code> as soon as the target is found, or use <code>goto done;</code> if keeping it inline.</p></details>
+
+        <h3>7. Debugging Challenge: <code>switch</code> Compilation Error &amp; Fallthrough</h3>
+        <pre data-filename="debug_switch.cpp"><code>switch (level) {
+    case 1:
+        int bonus = 50;
+        std::cout &lt;&lt; bonus &lt;&lt; '\n';
+    case 2:
+        std::cout &lt;&lt; "Level 2\n";
+        break;
+}</code></pre>
+        <p>Find both problems (one compile error, one logic bug) and fix them.</p>
+        <details class="solution"><summary>Show fix</summary><p>1) <code>case 2:</code> jumps over the initialization of <code>bonus</code> — wrap <code>case 1:</code> in <code>{ ... }</code>. 2) Missing <code>break;</code> at the end of <code>case 1:</code> causes unintentional fallthrough into <code>case 2:</code>.</p></details>
+
+        <h3>8. Debugging Challenge: Infinite <code>while</code> with <code>continue</code></h3>
+        <pre data-filename="debug_continue.cpp"><code>int i{0};
+while (i &lt; 10) {
+    if (i == 5) continue;
+    std::cout &lt;&lt; i &lt;&lt; ' ';
+    ++i;
+}</code></pre>
+        <p>Why does this hang forever when <code>i</code> reaches <code>5</code>?</p>
+        <details class="solution"><summary>Show fix</summary><p>When <code>i == 5</code>, <code>continue;</code> jumps back to <code>while (i &lt; 10)</code>, skipping <code>++i;</code>! Fix by converting to a <code>for (int i{0}; i &lt; 10; ++i)</code> loop so the update step always runs.</p></details>
+      </section>
+
+      <section class="content-section" id="lab">
+        <div class="section-number">14</div>
+        <h2>14. Practical Laboratory — Debugger Workflow</h2>
+        <p>Compile with debug symbols (<code>-g -O0</code>) and step through your control flow rather than guessing in your head:</p>
+        <pre data-filename="debug_flow.sh"><code>g++ -std=c++23 -Wall -Wextra -Wpedantic -g -O0 loop_lab.cpp -o loop_lab
+gdb ./loop_lab</code></pre>
+        <ol>
+          <li>Set a breakpoint at the start of an <code>if</code> ladder or loop header (<code>F5</code> in IDE / <code>break main</code> in GDB).</li>
+          <li>Watch for input pauses: when waiting on <code>std::cin</code>, Locals gray out until you enter input in the terminal.</li>
+          <li>Step over (<code>F10</code> / <code>next</code>) statement by statement, inspecting loop counters, branch conditions, and variable lifetimes in <strong>Locals</strong> and the <strong>Call Stack</strong>.</li>
+        </ol>
+      </section>
+
+      <section class="content-section" id="summary">
+        <div class="section-number">15</div>
+        <h2>15. Revision Notes &amp; Quick-Reference Cheat Sheet</h2>
+        <div class="cheat-sheet-card">
+          <div class="cheat-sheet-header">
+            <h3><span class="accent-cyan">⌘</span> Chapter 05 Cheat Sheet</h3>
+            <span>Modern C++23</span>
+          </div>
+          <div class="cheat-sheet-grid">
+            <div class="cheat-box">
+              <div class="cheat-title accent-cyan">Branching</div>
+              <div><span>Init-if (C++17):</span> <code class="accent-emerald">if (auto x{f()}; x &gt; 0)</code></div>
+              <div><span>Compile-time:</span> <code class="accent-violet">if constexpr (cond)</code></div>
+              <div><span>C++23 context:</span> <code class="accent-cyan">if consteval</code></div>
+            </div>
+            <div class="cheat-box">
+              <div class="cheat-title accent-emerald">Loops</div>
+              <div><span>Counted:</span> <code>for (int i{}; i &lt; n; ++i)</code></div>
+              <div><span>Sentinel:</span> <code>while (cond)</code></div>
+              <div><span>Run &ge; 1x:</span> <code>do { ... } while (cond);</code></div>
+              <div><span>Collection:</span> <code>for (const auto&amp; e : v)</code></div>
+            </div>
+            <div class="cheat-box">
+              <div class="cheat-title accent-rose">Safety Checklist</div>
+              <div>✓ Always brace <code>{ ... }</code> blocks</div>
+              <div>✓ Specific-to-general in <code>else if</code></div>
+              <div>✓ Terminate cases with <code>break;</code></div>
+              <div>✓ Brace variables inside <code>case</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section quiz-section" id="quiz">
+        <div class="section-number">16</div>
+        <h2>16. Quick Quiz</h2>
+        <p>Choose one answer per question, then check your score.</p>
+        <form id="quizForm">
+          <fieldset><legend>1. When is a variable declared inside an <code>if</code> block destroyed?</legend>
+            <label><input type="radio" name="q1" value="a"> When <code>main()</code> exits</label>
+            <label><input type="radio" name="q1" value="b"> At the closing brace <code>}</code> of that <code>if</code> block</label>
+            <label><input type="radio" name="q1" value="c"> Only when <code>return</code> is called</label>
+          </fieldset>
+          <fieldset><legend>2. In an unbraced nested <code>if</code>, which <code>if</code> does an <code>else</code> bind to?</legend>
+            <label><input type="radio" name="q2" value="a"> The outermost <code>if</code></label>
+            <label><input type="radio" name="q2" value="b"> Whichever matches indentation</label>
+            <label><input type="radio" name="q2" value="c"> The nearest preceding <code>if</code> in the same block without an <code>else</code></label>
+          </fieldset>
+          <fieldset><legend>3. Which loop guarantees its body executes at least once?</legend>
+            <label><input type="radio" name="q3" value="a"> <code>do-while</code></label>
+            <label><input type="radio" name="q3" value="b"> <code>while</code></label>
+            <label><input type="radio" name="q3" value="c"> Range-based <code>for</code></label>
+          </fieldset>
+          <fieldset><legend>4. What does <code>continue;</code> do inside a <code>for</code> loop?</legend>
+            <label><input type="radio" name="q4" value="a"> Exits the loop completely</label>
+            <label><input type="radio" name="q4" value="b"> Skips the rest of the body and jumps to the update expression before retesting</label>
+            <label><input type="radio" name="q4" value="c"> Restarts the program</label>
+          </fieldset>
+          <fieldset><legend>5. What happens if you omit <code>break;</code> at the end of a non-empty <code>switch</code> case?</legend>
+            <label><input type="radio" name="q5" value="a"> Compile error</label>
+            <label><input type="radio" name="q5" value="b"> Automatic break</label>
+            <label><input type="radio" name="q5" value="c"> Execution falls through into the next <code>case</code></label>
+          </fieldset>
+          <fieldset><legend>6. How do you document intentional fallthrough between non-empty <code>switch</code> cases in C++17+?</legend>
+            <label><input type="radio" name="q6" value="a"> <code>// fallthrough</code> only</label>
+            <label><input type="radio" name="q6" value="b"> <code>[[fallthrough]];</code></label>
+            <label><input type="radio" name="q6" value="c"> <code>continue;</code></label>
+          </fieldset>
+          <fieldset><legend>7. Why must a variable initialized inside a <code>switch</code> case be wrapped in <code>{ ... }</code>?</legend>
+            <label><input type="radio" name="q7" value="a"> C++ forbids jumping past a variable's initialization into its scope</label>
+            <label><input type="radio" name="q7" value="b"> Variables cannot be declared in functions with <code>switch</code></label>
+            <label><input type="radio" name="q7" value="c"> To make the variable global</label>
+          </fieldset>
+          <fieldset><legend>8. What is the main benefit of <code>if (auto it = m.find(k); it != m.end())</code> (C++17)?</legend>
+            <label><input type="radio" name="q8" value="a"> It runs the lookup in parallel</label>
+            <label><input type="radio" name="q8" value="b"> It scopes <code>it</code> strictly to the <code>if</code> and <code>else</code> branches</label>
+            <label><input type="radio" name="q8" value="c"> It avoids evaluating the condition</label>
+          </fieldset>
+          <fieldset><legend>9. What does <code>if constexpr</code> (C++17) do?</legend>
+            <label><input type="radio" name="q9" value="a"> Forces runtime evaluation</label>
+            <label><input type="radio" name="q9" value="b"> Evaluates at runtime only in debug builds</label>
+            <label><input type="radio" name="q9" value="c"> Evaluates at compile time and discards the untaken branch</label>
+          </fieldset>
+          <fieldset><legend>10. What does C++23's <code>if consteval</code> test?</legend>
+            <label><input type="radio" name="q10" value="a"> Whether a pointer is <code>nullptr</code></label>
+            <label><input type="radio" name="q10" value="b"> Whether the current call is executing in a compile-time constant-evaluated context</label>
+            <label><input type="radio" name="q10" value="c"> Whether a variable is <code>constinit</code></label>
+          </fieldset>
+          <fieldset><legend>11. Which parameter declaration is preferred in a read-only range-based <code>for</code> loop over strings or objects?</legend>
+            <label><input type="radio" name="q11" value="a"> <code>for (const auto&amp; item : container)</code></label>
+            <label><input type="radio" name="q11" value="b"> <code>for (auto item : container)</code></label>
+            <label><input type="radio" name="q11" value="c"> <code>for (void* item : container)</code></label>
+          </fieldset>
+          <fieldset><legend>12. Which function in <code>&lt;cstdlib&gt;</code> terminates the entire program immediately?</legend>
+            <label><input type="radio" name="q12" value="a"> <code>break()</code></label>
+            <label><input type="radio" name="q12" value="b"> <code>continue()</code></label>
+            <label><input type="radio" name="q12" value="c"> <code>std::exit()</code></label>
+          </fieldset>
+          <button class="primary-button" type="submit">Check answers</button>
+          <p class="quiz-result" id="quizResult" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="content-section" id="references">
+        <div class="section-number">17</div>
+        <h2>17. References and Further Reading</h2>
+        <ul class="reference-list">
+          <li><a href="https://en.cppreference.com/w/cpp/language/statements" target="_blank" rel="noopener">cppreference: Statements</a>, <a href="https://en.cppreference.com/w/cpp/language/if" target="_blank" rel="noopener"><code>if</code> (including <code>if constexpr</code> &amp; <code>if consteval</code>)</a>, and <a href="https://en.cppreference.com/w/cpp/language/switch" target="_blank" rel="noopener"><code>switch</code></a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/language/for" target="_blank" rel="noopener"><code>for</code></a>, <a href="https://en.cppreference.com/w/cpp/language/range-for" target="_blank" rel="noopener">range-based <code>for</code></a>, <a href="https://en.cppreference.com/w/cpp/language/while" target="_blank" rel="noopener"><code>while</code></a>, and <a href="https://en.cppreference.com/w/cpp/language/do" target="_blank" rel="noopener"><code>do-while</code></a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/language/break" target="_blank" rel="noopener"><code>break</code></a>, <a href="https://en.cppreference.com/w/cpp/language/continue" target="_blank" rel="noopener"><code>continue</code></a>, <a href="https://en.cppreference.com/w/cpp/language/goto" target="_blank" rel="noopener"><code>goto</code></a>, and <a href="https://en.cppreference.com/w/cpp/utility/program/exit" target="_blank" rel="noopener"><code>std::exit</code></a>.</li>
+        </ul>
+      </section>
+
+      <nav class="course-pagination" aria-label="Course navigation">
+        <a class="pagination-item" href="../../chapter-04/part-01/index.html#overview"><small>Previous</small><strong>Chapter 04 — Operators and Expressions ←</strong></a>
+        <a class="pagination-item pagination-next" href="../../index.html#chapter-06-functions"><small>Next</small><strong>Chapter 06 — Functions (Roadmap) →</strong></a>
+      </nav>
+    </main>
+  </div>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+  <footer class="page-footer">
+    <p>Chapter 05 — Control Flow</p>
+    <p>Next: Chapter 06 — Functions</p>
+  </footer>
+</body>
+</html>

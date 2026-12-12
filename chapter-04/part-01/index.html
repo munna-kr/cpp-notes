@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chapter 04 Modern C++23 notes: expressions, value categories, precedence vs evaluation order, arithmetic, bitwise/shift operators, promotions, conversions, signed/unsigned arithmetic, overflow UB, epsilon comparisons, logical short-circuiting, ternary, and three-way comparison (<=>).">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Chapter 04 — Operators and Expressions | C++ Learning Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark">C++</span>
+      <div>
+        <strong>C++ Learning Notes</strong>
+        <small>Modern C++23 · GCC · Ubuntu</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="header-button home-button" href="../../index.html">⌂ Home</a>
+      <button id="themeToggle" class="header-button" type="button">☀ Light</button>
+      <button id="printButton" class="header-button" type="button">Print / PDF</button>
+    </div>
+  </header>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰ Contents</button>
+
+  <div class="page-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-heading">CHAPTER 04 · OPERATORS</div>
+      <h2>Operators and Expressions</h2>
+      <p class="sidebar-description">Expressions, precedence vs. sequencing, arithmetic, bitwise/shifts, promotions, signed/unsigned traps, overflow UB, and <code>&lt;=&gt;</code>.</p>
+      <nav id="chapterNav" aria-label="Chapter contents">
+        <a href="#goals">Learning Goals</a>
+        <a href="#expressions">1. Expressions, Precedence &amp; Order</a>
+        <a href="#arithmetic">2. Arithmetic Operators</a>
+        <a href="#assignment">3. Assignment Operators</a>
+        <a href="#increment">4. Increment &amp; Decrement</a>
+        <a href="#bitwise">5. Bitwise Logic Operators</a>
+        <a href="#shifts">6. Bitwise Shift Operators</a>
+        <a href="#conversions">7. Conversions &amp; Explicit Casts</a>
+        <a href="#promotions">8. Integer &amp; Float Promotions</a>
+        <a href="#signed-unsigned">9. Signed &amp; Unsigned Arithmetic</a>
+        <a href="#overflow">10. Overflow &amp; Undefined Behavior</a>
+        <a href="#comparisons">11. Comparisons, Epsilon &amp; &lt;=&gt;</a>
+        <a href="#logical">12. Logical &amp; Short-Circuiting</a>
+        <a href="#conditional">13. Conditional &amp; Member Ops</a>
+        <a href="#mistakes">14. Common Pitfalls &amp; Best Practices</a>
+        <a href="#exercises">15. Practice Exercises &amp; Debugging</a>
+        <a href="#lab">16. Practical Debugging Lab</a>
+        <a href="#summary">17. Revision Notes &amp; Cheat Sheet</a>
+        <a href="#quiz">18. Quick Quiz</a>
+        <a href="#references">19. References</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span>Study progress</span>
+        <div class="progress-track"><div id="sidebarProgress"></div></div>
+        <small id="progressText">Reading progress: 0%</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="hero hero-grid" id="overview">
+        <div class="hero-content">
+          <span class="chapter-label">C++ COURSE / CHAPTER 04 · STAGE I — FOUNDATIONS</span>
+          <h1>Operators, Conversions &amp; <span class="gradient-text">Expressions</span></h1>
+          <p>How C++ parses expressions at compile time, sequences side effects at runtime, promotes narrower types, evaluates signed vs. unsigned arithmetic, manipulates bits, and compares values safely in Modern C++23.</p>
+          <div class="hero-tags">
+            <span>C++23</span>
+            <span>Precedence vs. Sequencing</span>
+            <span>Bitwise &amp; Shifts</span>
+            <span>Usual Arithmetic Conversions</span>
+            <span>static_cast&lt;T&gt;</span>
+            <span>Overflow UB</span>
+            <span>Three-Way &lt;=&gt;</span>
+          </div>
+          <div class="arch-strip">
+            <div class="arch-card">
+              <div class="arch-label">Compile-Time Parse</div>
+              <div class="arch-value accent-cyan">Precedence &amp; Associativity</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">Runtime Rule</div>
+              <div class="arch-value accent-emerald">Sequenced Before</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">Signed Overflow</div>
+              <div class="arch-value accent-rose">Undefined Behavior</div>
+            </div>
+            <div class="arch-card">
+              <div class="arch-label">C++20 Spaceship</div>
+              <div class="arch-value accent-violet">a &lt;=&gt; b</div>
+            </div>
+          </div>
+          <div class="progress-container"><div class="progress-bar" id="heroProgressBar"></div></div>
+          <small id="heroProgressText">Reading progress: 0%</small>
+        </div>
+      </section>
+
+      <section class="content-section" id="goals">
+        <div class="section-number">00</div>
+        <h2>Learning Goals &amp; Prerequisites</h2>
+        <p><strong>Prerequisites:</strong> Fundamental types, brace initialization <code>{}</code>, binary/hex representation, and two's complement from <a href="../../chapter-03/part-01/index.html#overview">Chapter 03</a>.</p>
+        <ul>
+          <li>Distinguish value categories (<code>lvalue</code> vs. <code>prvalue</code>), compile-time precedence, and runtime evaluation order.</li>
+          <li>Use arithmetic, assignment, prefix/postfix increment/decrement, bitwise, and shift operators accurately.</li>
+          <li>Predict integer promotions, usual arithmetic conversions, narrowing errors, and mixed signed/unsigned bugs.</li>
+          <li>Explain why signed overflow is Undefined Behavior while unsigned arithmetic wraps modulo <code>2<sup>N</sup></code>.</li>
+          <li>Compare floating-point values using absolute + relative epsilon tolerance and apply C++20 <code>&lt;=&gt;</code>.</li>
+          <li>Write safe short-circuiting logical expressions and concise conditional (<code>?:</code>) expressions.</li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="expressions">
+        <div class="section-number">01</div>
+        <h2>1. Expressions, Value Categories &amp; Evaluation Rules</h2>
+        <p>Every computation in C++ is built from <strong>expressions</strong>—sequences of operators and operands that compute a value and optionally produce <em>side effects</em> (such as modifying memory or writing to a stream).</p>
+
+        <h3>1.1 Types, Value Categories, and Primary Expressions</h3>
+        <p>Every expression has two independent properties: a <strong>type</strong> and a <strong>value category</strong> (<code>lvalue</code>, <code>prvalue</code>, <code>xvalue</code>, grouped into <code>glvalue</code> and <code>rvalue</code>).</p>
+        <ul>
+          <li><strong>Modifiable lvalue:</strong> Refers to an identifiable object in memory (for example, a named variable <code>score</code>) and can appear on the left-hand side of assignment.</li>
+          <li><strong>prvalue (pure rvalue):</strong> A temporary value without an addressable identity in that expression (such as literal <code>2</code> or <code>1 &gt; 2 ? 10 : 11</code>).</li>
+          <li><strong>Primary expressions:</strong> Building blocks including literals, identifiers (<code>n</code>, <code>std::string::npos</code>), <code>this</code>, and parenthesized expressions <code>(expr)</code>. Wrapping any expression in parentheses preserves its type and value category while overriding operator precedence.</li>
+          <li><strong>Discarded-value expression:</strong> Evaluated solely for its side effects (e.g., <code>n = n + 1;</code> or the left operand of <code>,</code>).</li>
+        </ul>
+
+        <h3>1.2 Constant Expressions (<code>constexpr</code>)</h3>
+        <p>A <strong>constant expression</strong> can be evaluated at compile time. Variables usable in constant expressions must be constant-initialized and declared <code>constexpr</code> (or non-volatile <code>const</code> integral/enum with a constant initializer). Operations like <code>goto</code>, <code>reinterpret_cast</code>, floating-point overflow, or mutating external runtime objects are disallowed in core constant expressions.</p>
+
+        <h3>1.3 Compile-Time Precedence vs. Runtime Order of Evaluation</h3>
+        <p><strong>Operator precedence and associativity</strong> are compile-time rules that determine how operators group with operands. <strong>Order of evaluation</strong> is a runtime rule that determines when operands are computed.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Level</th><th>Operators</th><th>Description</th><th>Associativity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1 (Highest)</td><td><code>::</code></td><td>Scope resolution</td><td>Left-to-right</td></tr>
+              <tr><td>2</td><td><code>a++</code>, <code>a--</code>, <code>()</code>, <code>[]</code>, <code>.</code>, <code>-&gt;</code></td><td>Postfix inc/dec, call, subscript, member access</td><td>Left-to-right</td></tr>
+              <tr><td>3</td><td><code>++a</code>, <code>--a</code>, <code>+a</code>, <code>-a</code>, <code>!</code>, <code>~</code>, <code>*a</code>, <code>&amp;a</code>, <code>(type)a</code>, <code>sizeof</code>, <code>new</code>, <code>delete</code></td><td>Prefix inc/dec, unary ops, casts, dereference, address-of</td><td>Right-to-left</td></tr>
+              <tr><td>4</td><td><code>.*</code>, <code>-&gt;*</code></td><td>Pointer-to-member</td><td>Left-to-right</td></tr>
+              <tr><td>5</td><td><code>*</code>, <code>/</code>, <code>%</code></td><td>Multiplication, division, remainder</td><td>Left-to-right</td></tr>
+              <tr><td>6</td><td><code>+</code>, <code>-</code></td><td>Addition and subtraction</td><td>Left-to-right</td></tr>
+              <tr><td>7</td><td><code>&lt;&lt;</code>, <code>&gt;&gt;</code></td><td>Bitwise left shift and right shift</td><td>Left-to-right</td></tr>
+              <tr><td>8</td><td><code>&lt;=&gt;</code></td><td>Three-way comparison (C++20)</td><td>Left-to-right</td></tr>
+              <tr><td>9</td><td><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td><td>Relational comparisons</td><td>Left-to-right</td></tr>
+              <tr><td>10</td><td><code>==</code>, <code>!=</code></td><td>Equality comparisons</td><td>Left-to-right</td></tr>
+              <tr><td>11–13</td><td><code>&amp;</code>, <code>^</code>, <code>|</code></td><td>Bitwise AND (11), XOR (12), OR (13)</td><td>Left-to-right</td></tr>
+              <tr><td>14–15</td><td><code>&amp;&amp;</code>, <code>||</code></td><td>Logical AND (14), Logical OR (15)</td><td>Left-to-right</td></tr>
+              <tr><td>16</td><td><code>?:</code>, <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>&lt;&lt;=</code>, <code>&gt;&gt;=</code>, <code>&amp;=</code>, <code>^=</code>, <code>|=</code></td><td>Ternary conditional, direct and compound assignment</td><td>Right-to-left</td></tr>
+              <tr><td>17 (Lowest)</td><td><code>,</code></td><td>Comma operator</td><td>Left-to-right</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>At runtime, the order in which operands and function arguments are evaluated is generally <strong>unspecified</strong>. In <code>a() + b() + c()</code>, associativity parses it as <code>(a() + b()) + c()</code>, yet the compiler may call <code>c()</code> first. C++ enforces order only via <strong>sequenced-before</strong> rules:</p>
+        <ul>
+          <li><strong>Full-expressions:</strong> Each complete statement ending in <code>;</code> finishes before the next begins.</li>
+          <li><strong>Short-circuit &amp; ternary:</strong> Left operand of <code>&amp;&amp;</code>, <code>||</code>, and <code>,</code> is sequenced before the right; condition of <code>?:</code> is sequenced before the chosen branch.</li>
+          <li><strong>Subscript, shift &amp; assignment:</strong> In <code>E1[E2]</code>, <code>E1 &lt;&lt; E2</code>, and <code>E1 &gt;&gt; E2</code>, <code>E1</code> is sequenced before <code>E2</code>. In <code>E1 = E2</code> (and compound assignments), <code>E2</code> is sequenced before <code>E1</code>.</li>
+          <li><strong>Unsequenced modification UB:</strong> Reading and modifying—or modifying twice—the same scalar object without sequencing is Undefined Behavior.</li>
+        </ul>
+        <pre data-filename="sequencing_rules.cpp"><code>int n1{1};
+int n2{++n1};        // OK: n1 becomes 2, n2 is 2
+// int bad = n1 + ++n1; // Undefined behavior: unsequenced read and write of n1!</code></pre>
+      </section>
+
+      <section class="content-section" id="arithmetic">
+        <div class="section-number">02</div>
+        <h2>2. Arithmetic Operators &amp; Integer Division</h2>
+        <p>C++ supports binary addition (<code>+</code>), subtraction (<code>-</code>), multiplication (<code>*</code>), division (<code>/</code>), and remainder/modulus (<code>%</code>), plus unary plus (<code>+a</code>) and unary minus (<code>-a</code>).</p>
+        <ul>
+          <li><strong>Integer division truncates toward zero:</strong> <code>-10 / 21</code> evaluates to <code>0</code>, and <code>-10 % 21</code> evaluates to <code>-10</code> (the sign of <code>%</code> matches the dividend).</li>
+          <li><strong>Mixed int/floating division:</strong> <code>-10 / 2.12</code> promotes <code>-10</code> to <code>double</code>, yielding <code>-4.71698...</code>.</li>
+          <li><strong>Pointer arithmetic:</strong> Adding or subtracting an integer <code>j</code> to a pointer into an array moves by <code>j</code> elements (within array bounds or one-past-the-end; going outside is UB).</li>
+        </ul>
+        <pre data-filename="arithmetic_division.cpp"><code>#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; (-10 / 21) &lt;&lt; '\n';                // 0 (truncates toward zero)
+    std::cout &lt;&lt; (-10 % 21) &lt;&lt; '\n';                // -10
+    std::cout &lt;&lt; (static_cast&lt;double&gt;(7) / 4) &lt;&lt; '\n'; // 1.75
+}</code></pre>
+      </section>
+
+      <section class="content-section" id="assignment">
+        <div class="section-number">03</div>
+        <h2>3. Assignment &amp; Compound Assignment Operators</h2>
+        <p>Direct assignment (<code>a = b</code>) stores <code>b</code> into <code>a</code>. Compound assignment operators perform an operation and update the left operand in place: <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code>, and <code>&gt;&gt;=</code>.</p>
+        <p>Built-in assignment operators return a reference to the left-hand object (<code>*this</code>) and associate right-to-left, enabling chained assignment like <code>a = b = 0;</code>.</p>
+        <pre data-filename="compound_assignment.cpp"><code>int pot{5000};
+int salary{1800};
+
+pot += salary; // pot becomes 6800
+pot -= 1200;   // pot becomes 5600</code></pre>
+      </section>
+
+      <section class="content-section" id="increment">
+        <div class="section-number">04</div>
+        <h2>4. Increment &amp; Decrement (<code>++</code> / <code>--</code>)</h2>
+        <p><code>++</code> and <code>--</code> add or subtract <code>1</code> from a modifiable lvalue. Prefix and postfix forms differ in sequencing when their result is used:</p>
+        <div class="term-grid">
+          <article class="term-card">
+            <h4>Prefix (<code>++a</code>, <code>--a</code>)</h4>
+            <p>Modification is sequenced <strong>before</strong> value computation. Updates the object first, then yields the new value as an lvalue. Preferred when the old value is not needed (avoids creating a temporary copy for iterators/classes).</p>
+          </article>
+          <article class="term-card">
+            <h4>Postfix (<code>a++</code>, <code>a--</code>)</h4>
+            <p>Value computation is sequenced <strong>before</strong> modification. Captures a temporary copy of the original value, yields that copy, and increments the object afterward.</p>
+          </article>
+        </div>
+        <pre data-filename="prefix_postfix.cpp"><code>int carsOwned{5};
+int handedOut{carsOwned++}; // handedOut = 5, carsOwned = 6
+int updated{++carsOwned};   // carsOwned = 7, updated = 7</code></pre>
+      </section>
+
+      <section class="content-section" id="bitwise">
+        <div class="section-number">05</div>
+        <h2>5. Bitwise Logic Operators</h2>
+        <p>Bitwise operators act directly on individual bits of integral operands (always prefer <strong>unsigned</strong> types for bit manipulation):</p>
+        <ul>
+          <li><strong>Bitwise NOT (<code>~a</code>):</strong> Flips every bit (<code>0 → 1</code>, <code>1 → 0</code>).</li>
+          <li><strong>Bitwise AND (<code>a &amp; b</code>):</strong> Keeps bit <code>1</code> only if both bits are <code>1</code>. Used to <em>test</em> flags (<code>flags &amp; mask</code>) or <em>clear</em> bits (<code>flags &amp; ~mask</code>).</li>
+          <li><strong>Bitwise OR (<code>a | b</code>):</strong> Sets bit to <code>1</code> if either bit is <code>1</code>. Used to <em>turn on</em> flags (<code>flags | mask</code>).</li>
+          <li><strong>Bitwise XOR (<code>a ^ b</code>):</strong> Sets bit to <code>1</code> where bits differ. Used to <em>toggle</em> flags (<code>flags ^ mask</code>).</li>
+        </ul>
+      </section>
+
+      <section class="content-section" id="shifts">
+        <div class="section-number">06</div>
+        <h2>6. Bitwise Shift Operators (<code>&lt;&lt;</code>, <code>&gt;&gt;</code>)</h2>
+        <p><code>a &lt;&lt; n</code> shifts bits left by <code>n</code> positions (filling zeros on the right; multiplying unsigned values by <code>2<sup>n</sup></code>). <code>a &gt;&gt; n</code> shifts bits right by <code>n</code> positions.</p>
+        <ul>
+          <li><strong>C++20 guarantee:</strong> Right-shifting a negative signed integer performs an <em>arithmetic shift</em> (preserving the sign bit, e.g., <code>-1000 &gt;&gt; 1 == -500</code>).</li>
+          <li><strong>Undefined behavior warning:</strong> Shifting by a negative count or a count &ge; the bit-width of the promoted left operand is UB!</li>
+          <li>Note that <code>&lt;iostream&gt;</code> overloads <code>&lt;&lt;</code> and <code>&gt;&gt;</code> for stream insertion and extraction.</li>
+        </ul>
+
+        <div class="interactive-lab" id="lab-bitwise">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-cyan">Interactive Lab 01</span>
+              <h4>8-Bit Bitwise &amp; Shift Playground</h4>
+              <p class="lab-subcopy">Adjust 8-bit operands <code>A</code> and <code>B</code> (or shift count) and select an operator to watch individual bits transform in real time.</p>
+            </div>
+          </div>
+
+          <div class="converter-inputs">
+            <div>
+              <label for="bw-a">Operand A (0–255): <strong id="bw-a-val">170</strong></label>
+              <input id="bw-a" type="range" min="0" max="255" value="170">
+              <div id="bw-bits-a" class="twos-bit-boxes"></div>
+            </div>
+            <div>
+              <label for="bw-b">Operand B / Mask (0–255): <strong id="bw-b-val">204</strong></label>
+              <input id="bw-b" type="range" min="0" max="255" value="204">
+              <div id="bw-bits-b" class="twos-bit-boxes"></div>
+            </div>
+            <div>
+              <label for="bw-shift">Shift Amount (0–7): <strong id="bw-shift-val">2</strong></label>
+              <input id="bw-shift" type="range" min="0" max="7" value="2">
+            </div>
+          </div>
+
+          <div class="bit-ops no-print">
+            <button type="button" class="bw-op-btn active" data-op="AND">A &amp; B</button>
+            <button type="button" class="bw-op-btn" data-op="OR">A | B</button>
+            <button type="button" class="bw-op-btn" data-op="XOR">A ^ B</button>
+            <button type="button" class="bw-op-btn" data-op="NOT">~A</button>
+            <button type="button" class="bw-op-btn" data-op="SHL">A &lt;&lt; k</button>
+            <button type="button" class="bw-op-btn" data-op="SHR">A &gt;&gt; k</button>
+          </div>
+
+          <div class="lab-verdict-box">
+            <div class="lab-sublabel">Result (8-bit view)</div>
+            <div id="bw-bits-res" class="twos-bit-boxes"></div>
+            <p id="bw-summary" class="lab-verdict"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="conversions">
+        <div class="section-number">07</div>
+        <h2>7. Implicit Conversions, Narrowing &amp; Explicit Casts</h2>
+        <p>Implicit conversion occurs automatically when one type is expected and another is supplied. Conversions produce a temporary value of the target type without modifying the original object.</p>
+        <ol>
+          <li><strong>Value-preserving:</strong> Target represents every source value (e.g., <code>int → long</code>, <code>short → double</code>).</li>
+          <li><strong>Reinterpretive:</strong> Bit pattern preserved, value may change (e.g., <code>-5</code> to <code>unsigned int</code>).</li>
+          <li><strong>Lossy (Narrowing):</strong> Fractional data or magnitude may be lost (e.g., <code>double 3.5 → int 3</code>). Brace initialization <code>{}</code> forbids narrowing at compile time!</li>
+        </ol>
+        <p>Binary arithmetic and comparison operators align mismatched operands via the <strong>usual arithmetic conversions</strong>: floating-point beats integer (<code>long double &gt; double &gt; float</code>); otherwise integral operands undergo promotion first, then lower rank converts to higher rank (<code>long long &gt; long &gt; int</code>).</p>
+
+        <h3>Explicit Type Conversions (C++ Casts)</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Cast Form</th><th>Purpose</th><th>Guidance</th></tr></thead>
+            <tbody>
+              <tr><td><code>static_cast&lt;T&gt;(expr)</code></td><td>Compile-time conversion between related types</td><td><strong>Preferred default</strong>; explicit and compiler-checked</td></tr>
+              <tr><td><code>dynamic_cast&lt;T&gt;(expr)</code></td><td>Runtime-checked polymorphic downcast</td><td>Safe for class hierarchies; returns <code>nullptr</code> or throws</td></tr>
+              <tr><td><code>const_cast&lt;T&gt;(expr)</code></td><td>Adds/removes <code>const</code> or <code>volatile</code></td><td>Avoid; writing to a truly <code>const</code> object is UB</td></tr>
+              <tr><td><code>reinterpret_cast&lt;T&gt;(expr)</code></td><td>Unrelated pointer/integer bit reinterpretation</td><td>Unsafe &amp; non-portable; avoid in general code</td></tr>
+              <tr><td><code>(T)expr</code> (C-style)</td><td>Tries <code>const_cast</code>, <code>static_cast</code>, <code>reinterpret_cast</code></td><td>Avoid in modern C++—bypasses type safety</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <pre data-filename="explicit_cast.cpp"><code>int x{10};
+int y{4};
+double result{static_cast&lt;double&gt;(x) / y}; // 2.5 (forces floating-point division)</code></pre>
+      </section>
+
+      <section class="content-section" id="promotions">
+        <div class="section-number">08</div>
+        <h2>8. Integer &amp; Floating-Point Promotions</h2>
+        <p>CPUs operate natively on word-sized integers and doubles. Before arithmetic or bitwise operations, C++ performs value-preserving <strong>numeric promotions</strong>:</p>
+        <ul>
+          <li><strong>Floating-point promotion:</strong> <code>float</code> promotes to <code>double</code>.</li>
+          <li><strong>Integral promotion:</strong> <code>bool</code> (<code>0</code>/<code>1</code>), <code>char</code>, <code>signed char</code>, <code>signed short</code> promote to <code>int</code>. <code>unsigned char</code>, <code>char8_t</code>, and <code>unsigned short</code> promote to <code>int</code> if <code>int</code> holds their full range (true on 32-bit <code>int</code> systems), otherwise <code>unsigned int</code>.</li>
+        </ul>
+        <pre data-filename="integer_promotion.cpp"><code>short a{4};
+short b{5};
+auto sum{a + b}; // Both promote to int -&gt; sum has type int (value 9)</code></pre>
+        <p class="note">Widening conversions not on the promotion list (such as <code>char → short</code> or <code>int → long</code>) are classified as <em>numeric conversions</em>, not promotions.</p>
+      </section>
+
+      <section class="content-section" id="signed-unsigned">
+        <div class="section-number">09</div>
+        <h2>9. Signed and Unsigned Arithmetic Hazards</h2>
+        <p>An <em>n</em>-bit signed integer spans <code>-2<sup>n-1</sup></code> to <code>2<sup>n-1</sup> - 1</code>; an unsigned integer spans <code>0</code> to <code>2<sup>n</sup> - 1</code> and operates modulo <code>2<sup>n</sup></code>.</p>
+        <p>Mixing signed and unsigned operands in an expression or comparison converts the signed operand to unsigned whenever the unsigned type's rank is greater than or equal to the signed type's rank:</p>
+        <pre data-filename="signed_unsigned_trap.cpp"><code>#include &lt;iostream&gt;
+
+int main()
+{
+    unsigned int x{2};
+    unsigned int y{3};
+    std::cout &lt;&lt; (x - y) &lt;&lt; '\n';          // 4294967295 (32-bit wrap-around)
+    std::cout &lt;&lt; (5u - 10) &lt;&lt; '\n';        // 4294967291 (10 becomes unsigned)
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (-3 &lt; 5u) &lt;&lt; '\n'; // false! -3 wraps to ~4.29B
+}</code></pre>
+        <p><strong>Best Practice:</strong> Favor signed integers for general quantities and arithmetic. Reserve unsigned types for bit masks, intentional modulo wrap-around, or hardware/size interfaces.</p>
+      </section>
+
+      <section class="content-section" id="overflow">
+        <div class="section-number">10</div>
+        <h2>10. Integer Overflow &amp; Undefined Behavior</h2>
+        <ul>
+          <li><strong>Unsigned wrap-around (Well-defined):</strong> Unsigned arithmetic wraps modulo <code>2<sup>n</sup></code>. For 16-bit <code>unsigned short</code>, <code>65535 + 1 == 0</code> and <code>0 - 1 == 65535</code>.</li>
+          <li><strong>Signed integer overflow (Undefined Behavior):</strong> Exceeding <code>INT_MAX</code> (e.g., <code>INT_MAX + 1</code>, or <code>INT_MIN / -1</code> in two's complement) is UB. Optimizing compilers assume signed overflow never occurs and may delete overflow checks!</li>
+          <li><strong>Integer division / modulo by zero (Undefined Behavior):</strong> Always UB for integers (IEEE 754 floating-point yields <code>±inf</code> or <code>NaN</code>).</li>
+        </ul>
+
+        <div class="interactive-lab" id="lab-conversions">
+          <div class="lab-header">
+            <div>
+              <span class="lab-eyebrow accent-amber">Interactive Lab 02</span>
+              <h4>Precedence, Conversion &amp; Signed/Unsigned Sandbox</h4>
+              <p class="lab-subcopy">Select an expression trap below to inspect how the C++ compiler groups it, promotes types, and computes the final value.</p>
+            </div>
+          </div>
+          <div class="bit-ops no-print">
+            <button type="button" class="expr-preset-btn active" data-expr="precedence">50 + 50 * 12</button>
+            <button type="button" class="expr-preset-btn" data-expr="mixed_sign">5u - 10</button>
+            <button type="button" class="expr-preset-btn" data-expr="signed_cmp">-3 &lt; 5u</button>
+            <button type="button" class="expr-preset-btn" data-expr="chained_cmp">5 &lt; 3 &lt; 10</button>
+            <button type="button" class="expr-preset-btn" data-expr="int_div">10 / 4 vs cast</button>
+            <button type="button" class="expr-preset-btn" data-expr="float_eq">0.1 + 0.2 == 0.3</button>
+          </div>
+          <div class="lab-verdict-box">
+            <div class="lab-sublabel">Compiler Grouping &amp; Conversions</div>
+            <pre><code id="expr-grouping"></code></pre>
+            <p><strong>Evaluated Type &amp; Value:</strong> <code class="accent-emerald" id="expr-result"></code></p>
+            <p id="expr-why" class="lab-verdict"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="comparisons">
+        <div class="section-number">11</div>
+        <h2>11. Comparisons, Floating-Point Precision &amp; <code>&lt;=&gt;</code></h2>
+        <p>The six two-way operators (<code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code>, <code>!=</code>) return a <code>bool</code>. Never chain them like <code>a &lt; b &lt; c</code>—C++ parses that as <code>(a &lt; b) &lt; c</code>, comparing a <code>bool</code> (<code>0</code> or <code>1</code>) to <code>c</code>.</p>
+
+        <h3>Three-Way Comparison Operator (<code>&lt;=&gt;</code>, C++20)</h3>
+        <p>From <code>&lt;compare&gt;</code>, <code>a &lt;=&gt; b</code> performs a single comparison returning an ordering object: <code>(a &lt;=&gt; b) &lt; 0</code> when <code>a &lt; b</code>, <code>&gt; 0</code> when <code>a &gt; b</code>, and <code>== 0</code> when equal/equivalent. Integers return <code>std::strong_ordering</code>; floats return <code>std::partial_ordering</code> (supporting unordered <code>NaN</code>).</p>
+
+        <h3>Floating-Point Comparison &amp; Epsilon Tolerance</h3>
+        <p>Because binary floating-point cannot represent many decimal fractions exactly, <code>0.1 + 0.2 == 0.3</code> is <code>false</code>. Combine an absolute epsilon (near zero) with a relative epsilon (Knuth's check) for calculated floats:</p>
+        <pre data-filename="float_epsilon.cpp"><code>#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+
+constexpr bool approximatelyEqualRel(double a, double b, double relEpsilon)
+{
+    return std::abs(a - b) &lt;= (std::max(std::abs(a), std::abs(b)) * relEpsilon);
+}
+
+constexpr bool approximatelyEqualAbsRel(double a, double b, double absEpsilon, double relEpsilon)
+{
+    if (std::abs(a - b) &lt;= absEpsilon)
+        return true;
+    return approximatelyEqualRel(a, b, relEpsilon);
+}</code></pre>
+        <p class="note">In C++23, <code>std::abs</code> is <code>constexpr</code>, allowing both epsilon helpers to run at compile time.</p>
+      </section>
+
+      <section class="content-section" id="logical">
+        <div class="section-number">12</div>
+        <h2>12. Logical Operators &amp; Short-Circuit Evaluation</h2>
+        <ul>
+          <li><code>!a</code> (Logical NOT): Inverts boolean truth. Prefer <code>if (ready)</code> / <code>if (!ready)</code> over <code>== true</code>.</li>
+          <li><code>a &amp;&amp; b</code> (Logical AND): Precedence level 14 (higher than <code>||</code>).</li>
+          <li><code>a || b</code> (Logical OR): Precedence level 15.</li>
+        </ul>
+        <p><strong>Short-circuit evaluation:</strong> Both <code>&amp;&amp;</code> and <code>||</code> evaluate the left operand first; if that already determines the result, the right operand is never evaluated. Use this to guard unsafe operations:</p>
+        <pre data-filename="short_circuit.cpp"><code>// If sessions == 0, left side is false so division never executes
+bool heavyUser{(sessions != 0) &amp;&amp; ((totalRequests / sessions) &gt; 100)};</code></pre>
+      </section>
+
+      <section class="content-section" id="conditional">
+        <div class="section-number">13</div>
+        <h2>13. Conditional (<code>?:</code>), Member Access &amp; Comma Operators</h2>
+        <ul>
+          <li><strong>Ternary conditional (<code>cond ? E2 : E3</code>):</strong> Evaluates <code>cond</code>, then evaluates only the selected branch. Cannot be overloaded. If both branches are glvalues of the same type, the expression yields an lvalue!</li>
+          <li><strong>Member access &amp; call:</strong> <code>a[i]</code> (subscript), <code>*p</code> (dereference), <code>&amp;a</code> (address-of), <code>obj.m</code>, <code>ptr-&gt;m</code> (equivalent to <code>(*ptr).m</code>), and <code>fn(...)</code>.</li>
+          <li><strong>Comma operator (<code>a, b</code>):</strong> Evaluates <code>a</code>, discards its result, and yields <code>b</code>. Lowest precedence of all operators.</li>
+        </ul>
+        <pre data-filename="ternary_lvalue.cpp"><code>int n{1 &gt; 2 ? 10 : 11}; // 11
+int m{10};
+(n == m ? n : m) = 7;   // n != m, so m becomes 7</code></pre>
+      </section>
+
+      <section class="content-section" id="mistakes">
+        <div class="section-number">14</div>
+        <h2>14. Common Pitfalls &amp; Best Practices</h2>
+        <div class="accordion-controls no-print">
+          <span>Click any pitfall card to inspect the root cause and fix:</span>
+          <div class="bit-ops">
+            <button id="expand-all-btn" type="button">Expand All</button>
+            <button id="collapse-all-btn" type="button">Collapse All</button>
+          </div>
+        </div>
+        <div class="accordion-stack">
+          <div class="accordion-card card-rose">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title"><span class="badge badge-rose">PITFALL 01</span><strong>Confusing <code>=</code> (Assignment) with <code>==</code> (Equality)</strong></div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p>Writing <code>if (cars1 = cars2)</code> overwrites <code>cars1</code> and tests whether the assigned value is non-zero. Compile with <code>-Wall</code> to catch accidental assignment in conditions.</p>
+            </div>
+          </div>
+          <div class="accordion-card card-amber">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title"><span class="badge badge-amber">PITFALL 02</span><strong>Unsequenced Side Effects (<code>i + ++i</code>)</strong></div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p>Modifying and reading the same variable without a sequencing boundary is Undefined Behavior. Split complex increments into separate statements.</p>
+            </div>
+          </div>
+          <div class="accordion-card card-violet">
+            <button type="button" class="accordion-trigger">
+              <div class="accordion-title"><span class="badge badge-violet">PITFALL 03</span><strong>Mixing Signed &amp; Unsigned Types or Chaining <code>a &lt; b &lt; c</code></strong></div>
+              <span class="accordion-icon">−</span>
+            </button>
+            <div class="accordion-content">
+              <p><code>-3 &lt; 5u</code> silently evaluates to <code>false</code> because <code>-3</code> converts to a huge unsigned value. And <code>a &lt; b &lt; c</code> compares a <code>bool</code> against <code>c</code>—always write <code>(a &lt; b) &amp;&amp; (b &lt; c)</code>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="error-grid">
+          <article class="error-card"><span class="error-tag warning">Division</span><h3>Integer truncation</h3><p><code>7 / 2</code> is <code>3</code>. Cast one operand with <code>static_cast&lt;double&gt;</code> for <code>3.5</code>.</p></article>
+          <article class="error-card"><span class="error-tag logic">Float ==</span><h3>Exact equality on floats</h3><p>Use <code>approximatelyEqualAbsRel</code> instead of <code>==</code> on calculated floats.</p></article>
+          <article class="error-card"><span class="error-tag type">Casts</span><h3>Using C-style casts</h3><p><code>(int)x</code> bypasses checks. Always prefer <code>static_cast&lt;int&gt;(x)</code>.</p></article>
+          <article class="error-card"><span class="error-tag warning">Shifts</span><h3>Shifting negative/wide counts</h3><p>Shifting by &lt; 0 or &ge; bit-width is Undefined Behavior.</p></article>
+        </div>
+      </section>
+
+      <section class="content-section" id="exercises">
+        <div class="section-number">15</div>
+        <h2>15. Practice Exercises &amp; Debugging Challenges</h2>
+        <p class="note">Work out each problem by hand or in GCC with <code>-std=c++23 -Wall -Wextra -Wpedantic</code> before opening solutions.</p>
+
+        <h3>1. Precedence &amp; Parentheses (Beginner)</h3>
+        <p>Predict the value and type of each expression: (a) <code>50 + 50 * 12</code>, (b) <code>17 / 5 + 17 % 5</code>, (c) <code>10 - 4 - 2</code>, (d) <code>5 &lt; 10 &amp;&amp; 10 &gt; 20 || 1 == 1</code>.</p>
+        <details class="solution"><summary>Show answer</summary><p>(a) <code>650</code> (<code>int</code>); (b) <code>3 + 2 = 5</code> (<code>int</code>); (c) <code>(10 - 4) - 2 = 4</code> (left-to-right); (d) <code>((5 &lt; 10) &amp;&amp; (10 &gt; 20)) || (1 == 1)</code> → <code>false || true</code> → <code>true</code>.</p></details>
+
+        <h3>2. Prefix vs. Postfix Trace (Beginner)</h3>
+        <p>Trace <code>a</code>, <code>b</code>, and <code>c</code> after:</p>
+        <pre data-filename="ex_inc.cpp"><code>int a{4};
+int b{a++ * 2};
+int c{++a + b};</code></pre>
+        <details class="solution"><summary>Show answer</summary><p><code>a++ * 2</code> uses <code>4 * 2 = 8</code> (<code>b = 8</code>), then <code>a</code> becomes <code>5</code>. Next, <code>++a</code> increments <code>a</code> to <code>6</code>, so <code>c = 6 + 8 = 14</code>. Final: <code>a = 6, b = 8, c = 14</code>.</p></details>
+
+        <h3>3. Integer Promotion &amp; Division (Intermediate)</h3>
+        <p>Given <code>short s1{12}, s2{5};</code>, what is the type of <code>s1 + s2</code>? Write a line that computes the exact floating-point quotient <code>2.4</code> without C-style casts.</p>
+        <details class="solution"><summary>Show answer</summary><p><code>s1 + s2</code> has type <code>int</code> (integral promotion). Exact quotient: <code>double q{static_cast&lt;double&gt;(s1) / s2};</code>.</p></details>
+
+        <h3>4. Bitmask Permissions Lab (Intermediate)</h3>
+        <p>Using <code>constexpr unsigned int READ{1u &lt;&lt; 0}, WRITE{1u &lt;&lt; 1}, EXEC{1u &lt;&lt; 2};</code>, write expressions to: (a) start with <code>READ | WRITE</code>, (b) add <code>EXEC</code>, (c) check if <code>WRITE</code> is set, (d) clear <code>WRITE</code>, and (e) toggle <code>EXEC</code>.</p>
+        <details class="solution"><summary>Show solution</summary>
+        <pre data-filename="bitmask_sol.cpp"><code>unsigned int perms{READ | WRITE};
+perms |= EXEC;                   // add EXEC
+bool canWrite{(perms &amp; WRITE) != 0}; // test WRITE
+perms &amp;= ~WRITE;                 // clear WRITE
+perms ^= EXEC;                   // toggle EXEC</code></pre></details>
+
+        <h3>5. Safe Short-Circuit Guard (Intermediate)</h3>
+        <p>Write a single boolean expression <code>isPassingAverage</code> that checks <code>count &gt; 0</code> and <code>(total / count) &gt;= 75</code> without risking division by zero.</p>
+        <details class="solution"><summary>Show answer</summary><p><code>bool isPassingAverage{(count &gt; 0) &amp;&amp; ((total / count) &gt;= 75)};</code></p></details>
+
+        <h3>6. Three-Way Comparison Classifier (Intermediate)</h3>
+        <p>Write a small C++23 program using <code>&lt;compare&gt;</code> and <code>&lt;=&gt;</code> that compares two integers <code>a</code> and <code>b</code> and prints whether <code>a</code> is less, equal, or greater using <code>std::strong_ordering</code>.</p>
+        <details class="solution"><summary>Show solution</summary>
+        <pre data-filename="spaceship_sol.cpp"><code>#include &lt;compare&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    int a{10}, b{20};
+    auto ord{a &lt;=&gt; b};
+    if (ord &lt; 0) std::cout &lt;&lt; "less\n";
+    else if (ord &gt; 0) std::cout &lt;&lt; "greater\n";
+    else std::cout &lt;&lt; "equal\n";
+}</code></pre></details>
+
+        <h3>7. Debugging Challenge: Signed/Unsigned Trap</h3>
+        <pre data-filename="debug_sign_trap.cpp"><code>#include &lt;iostream&gt;
+int main()
+{
+    int balance{-50};
+    unsigned int fee{10u};
+    if (balance &lt; fee)
+        std::cout &lt;&lt; "Insufficient funds\n";
+    else
+        std::cout &lt;&lt; "Sufficient funds\n";
+}</code></pre>
+        <p>Why does this print <code>Sufficient funds</code>?! Fix it cleanly.</p>
+        <details class="solution"><summary>Show explanation &amp; fix</summary><p><code>balance</code> (signed <code>int</code>) is implicitly converted to <code>unsigned int</code>, turning <code>-50</code> into ~4.29 billion, which is &gt;= <code>10u</code>. Fix: keep both quantities signed (<code>int fee{10};</code>) or cast <code>fee</code> safely if within range.</p></details>
+
+        <h3>8. Debugging Challenge: Chained Comparison &amp; Float Equality</h3>
+        <pre data-filename="debug_cmp_float.cpp"><code>double x{0.1 + 0.2};
+if (0.0 &lt; x &lt; 0.3) { /* ... */ }
+if (x == 0.3)      { /* ... */ }</code></pre>
+        <p>Identify both bugs and rewrite both conditions properly.</p>
+        <details class="solution"><summary>Show fix</summary><p>1) <code>0.0 &lt; x &lt; 0.3</code> parses as <code>(0.0 &lt; x) &lt; 0.3</code> (always comparing <code>0</code> or <code>1</code> to <code>0.3</code>); write <code>(0.0 &lt; x) &amp;&amp; (x &lt; 0.3)</code>. 2) <code>x == 0.3</code> fails due to IEEE 754 rounding; use <code>approximatelyEqualAbsRel(x, 0.3, 1e-12, 1e-8)</code>.</p></details>
+      </section>
+
+      <section class="content-section" id="lab">
+        <div class="section-number">16</div>
+        <h2>16. Practical Laboratory — Debugging Expressions &amp; Sanitizers</h2>
+        <p>Compile a test file with AddressSanitizer + UndefinedBehaviorSanitizer enabled to catch signed overflow and unsequenced mistakes at runtime, and step through in GDB/IDE:</p>
+        <pre data-filename="terminal_build.sh"><code>g++ -std=c++23 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -g -O0 -fsanitize=address,undefined expr_lab.cpp -o expr_lab
+./expr_lab</code></pre>
+        <ol>
+          <li>Set a breakpoint (<code>F5</code> in IDE or <code>gdb ./expr_lab</code>) on a mixed-type arithmetic line and step over (<code>F10</code>).</li>
+          <li>Inspect the <strong>Locals</strong> window before and after prefix/postfix increments.</li>
+          <li>Verify how <code>-Wsign-conversion</code> warns on <code>-3 &lt; 5u</code> before UBSan even runs.</li>
+        </ol>
+      </section>
+
+      <section class="content-section" id="summary">
+        <div class="section-number">17</div>
+        <h2>17. Revision Notes &amp; Quick-Reference Cheat Sheet</h2>
+        <div class="cheat-sheet-card">
+          <div class="cheat-sheet-header">
+            <h3><span class="accent-cyan">⌘</span> Chapter 04 Cheat Sheet</h3>
+            <span>Modern C++23</span>
+          </div>
+          <div class="cheat-sheet-grid">
+            <div class="cheat-box">
+              <div class="cheat-title accent-cyan">Conversions &amp; Casts</div>
+              <div><span>Narrowing guard:</span> <code class="accent-emerald">Type x{val};</code></div>
+              <div><span>Explicit cast:</span> <code class="accent-cyan">static_cast&lt;double&gt;(x)</code></div>
+              <div><span>Promotions:</span> <code>bool/char/short → int</code></div>
+            </div>
+            <div class="cheat-box">
+              <div class="cheat-title accent-rose">UB &amp; Wrap Rules</div>
+              <div><span>Signed overflow:</span> <code class="accent-rose">Undefined Behavior</code></div>
+              <div><span>Unsigned overflow:</span> <code class="accent-amber">Wraps mod 2ⁿ</code></div>
+              <div><span>Unsequenced:</span> <code class="accent-rose">Never do i + ++i</code></div>
+            </div>
+            <div class="cheat-box">
+              <div class="cheat-title accent-violet">Golden Habits</div>
+              <div>✓ Prefer <code>++i</code> over <code>i++</code></div>
+              <div>✓ Parenthesize mixed operators</div>
+              <div>✓ Use epsilon for float equality</div>
+              <div>✓ Never mix signed &amp; unsigned</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section quiz-section" id="quiz">
+        <div class="section-number">18</div>
+        <h2>18. Quick Quiz</h2>
+        <p>Choose one answer per question, then check your score.</p>
+        <form id="quizForm">
+          <fieldset><legend>1. What is the difference between operator precedence and order of evaluation?</legend>
+            <label><input type="radio" name="q1" value="a"> They are identical terms for runtime execution order</label>
+            <label><input type="radio" name="q1" value="b"> Precedence controls compile-time grouping; order of evaluation controls runtime operand computation</label>
+            <label><input type="radio" name="q1" value="c"> Associativity runs at runtime while precedence runs at compile time</label>
+          </fieldset>
+          <fieldset><legend>2. What is the value and type of <code>-10 / 21</code> in C++?</legend>
+            <label><input type="radio" name="q2" value="a"> <code>-0.476</code> (<code>double</code>)</label>
+            <label><input type="radio" name="q2" value="b"> <code>-1</code> (<code>int</code>)</label>
+            <label><input type="radio" name="q2" value="c"> <code>0</code> (<code>int</code>)</label>
+          </fieldset>
+          <fieldset><legend>3. Which increment form modifies the variable first and returns the updated lvalue without a temporary copy?</legend>
+            <label><input type="radio" name="q3" value="a"> Prefix (<code>++i</code>)</label>
+            <label><input type="radio" name="q3" value="b"> Postfix (<code>i++</code>)</label>
+            <label><input type="radio" name="q3" value="c"> Neither; both return temporary copies</label>
+          </fieldset>
+          <fieldset><legend>4. If <code>short a{4}, b{5};</code>, what is the deduced type of <code>auto sum{a + b};</code>?</legend>
+            <label><input type="radio" name="q4" value="a"> <code>short</code></label>
+            <label><input type="radio" name="q4" value="b"> <code>int</code> (via integral promotion)</label>
+            <label><input type="radio" name="q4" value="c"> <code>long</code></label>
+          </fieldset>
+          <fieldset><legend>5. Which cast should be your default for explicit compile-time conversions like <code>int</code> to <code>double</code>?</legend>
+            <label><input type="radio" name="q5" value="a"> <code>(double)x</code></label>
+            <label><input type="radio" name="q5" value="b"> <code>reinterpret_cast&lt;double&gt;(x)</code></label>
+            <label><input type="radio" name="q5" value="c"> <code>static_cast&lt;double&gt;(x)</code></label>
+          </fieldset>
+          <fieldset><legend>6. What does <code>(-3 &lt; 5u)</code> evaluate to on a standard 32-bit system?</legend>
+            <label><input type="radio" name="q6" value="a"> <code>true</code></label>
+            <label><input type="radio" name="q6" value="b"> <code>false</code> (because <code>-3</code> converts to unsigned ~4.29 billion)</label>
+            <label><input type="radio" name="q6" value="c"> Compile error</label>
+          </fieldset>
+          <fieldset><legend>7. How does C++ treat signed integer overflow vs. unsigned wrap-around?</legend>
+            <label><input type="radio" name="q7" value="a"> Signed overflow is Undefined Behavior; unsigned arithmetic wraps modulo <code>2ⁿ</code></label>
+            <label><input type="radio" name="q7" value="b"> Both wrap modulo <code>2ⁿ</code> since C++20</label>
+            <label><input type="radio" name="q7" value="c"> Both throw <code>std::overflow_error</code></label>
+          </fieldset>
+          <fieldset><legend>8. How does C++ parse <code>a &lt; b &lt; c</code>?</legend>
+            <label><input type="radio" name="q8" value="a"> <code>(a &lt; b) &amp;&amp; (b &lt; c)</code></label>
+            <label><input type="radio" name="q8" value="b"> <code>a &lt; (b &lt; c)</code></label>
+            <label><input type="radio" name="q8" value="c"> <code>(a &lt; b) &lt; c</code> (comparing a <code>bool</code> with <code>c</code>)</label>
+          </fieldset>
+          <fieldset><legend>9. Which bitwise idiom clears a specific bit <code>mask</code> inside <code>flags</code>?</legend>
+            <label><input type="radio" name="q9" value="a"> <code>flags | ~mask</code></label>
+            <label><input type="radio" name="q9" value="b"> <code>flags &amp; ~mask</code></label>
+            <label><input type="radio" name="q9" value="c"> <code>flags ^ mask</code></label>
+          </fieldset>
+          <fieldset><legend>10. Why should you avoid <code>==</code> on calculated floating-point numbers?</legend>
+            <label><input type="radio" name="q10" value="a"> <code>==</code> is invalid for <code>double</code></label>
+            <label><input type="radio" name="q10" value="b"> Binary floating-point rounding errors (e.g., <code>0.1 + 0.2 != 0.3</code>)</label>
+            <label><input type="radio" name="q10" value="c"> It triggers Undefined Behavior</label>
+          </fieldset>
+          <fieldset><legend>11. What does <code>(sessions != 0) &amp;&amp; ((total / sessions) &gt; 100)</code> rely on when <code>sessions == 0</code>?</legend>
+            <label><input type="radio" name="q11" value="a"> Short-circuit evaluation (right side is skipped)</label>
+            <label><input type="radio" name="q11" value="b"> Operator associativity</label>
+            <label><input type="radio" name="q11" value="c"> Comma sequencing</label>
+          </fieldset>
+          <fieldset><legend>12. What does C++20's <code>a &lt;=&gt; b</code> return for two <code>int</code> values?</legend>
+            <label><input type="radio" name="q12" value="a"> A <code>bool</code></label>
+            <label><input type="radio" name="q12" value="b"> <code>-1</code>, <code>0</code>, or <code>1</code> as <code>int</code></label>
+            <label><input type="radio" name="q12" value="c"> A <code>std::strong_ordering</code> object</label>
+          </fieldset>
+          <button class="primary-button" type="submit">Check answers</button>
+          <p class="quiz-result" id="quizResult" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="content-section" id="references">
+        <div class="section-number">19</div>
+        <h2>19. References and Further Reading</h2>
+        <ul class="reference-list">
+          <li><a href="https://en.cppreference.com/w/cpp/language/operator_precedence" target="_blank" rel="noopener">cppreference: C++ Operator Precedence</a> and <a href="https://en.cppreference.com/w/cpp/language/eval_order" target="_blank" rel="noopener">Order of Evaluation</a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/language/value_category" target="_blank" rel="noopener">cppreference: Value Categories</a> and <a href="https://en.cppreference.com/w/cpp/language/implicit_conversion" target="_blank" rel="noopener">Implicit Conversions</a>.</li>
+          <li><a href="https://en.cppreference.com/w/cpp/language/operator_arithmetic" target="_blank" rel="noopener">Arithmetic Operators</a>, <a href="https://en.cppreference.com/w/cpp/language/operator_comparison" target="_blank" rel="noopener">Comparison &amp; <code>&lt;=&gt;</code></a>, and <a href="https://en.cppreference.com/w/cpp/language/static_cast" target="_blank" rel="noopener"><code>static_cast</code></a>.</li>
+        </ul>
+      </section>
+
+      <nav class="course-pagination" aria-label="Course navigation">
+        <a class="pagination-item" href="../../chapter-03/quick-reference/index.html#overview"><small>Previous</small><strong>Chapter 03 — Quick Revision ←</strong></a>
+        <a class="pagination-item pagination-next" href="../../chapter-05/part-01/index.html#overview"><small>Next</small><strong>Chapter 05 — Control Flow →</strong></a>
+      </nav>
+    </main>
+  </div>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+  <footer class="page-footer">
+    <p>Chapter 04 — Operators and Expressions</p>
+    <p>Next: Chapter 05 — Control Flow</p>
+  </footer>
+</body>
+</html>

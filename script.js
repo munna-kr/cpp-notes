@@ -11,6 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const dataTypesBase = "chapter-03/part-02/index.html";
   const typeDeductionBase = "chapter-03/part-03/index.html";
   const cheatSheetBase = "chapter-03/quick-reference/index.html";
+  const operatorsBase = "chapter-04/part-01/index.html";
+  const controlBase = "chapter-05/part-01/index.html";
   const links = new Map([
     ["Chapter 01 — Introduction to C++", `${lessonBase}#overview`],
     ["1. History and evolution of C++", `${lessonBase}#history`],
@@ -53,6 +55,34 @@ document.addEventListener("DOMContentLoaded", () => {
     ["Deep Dive: Data Types and Type Properties", `${dataTypesBase}#overview`],
     ["Deep Dive: auto and Type Deduction", `${typeDeductionBase}#overview`],
     ["Quick Revision: Chapter 03 Cheat Sheet", `${cheatSheetBase}#overview`],
+    ["Chapter 04 — Operators and Expressions", `${operatorsBase}#overview`],
+    ["1. Arithmetic operators", `${operatorsBase}#arithmetic`],
+    ["2. Assignment operators", `${operatorsBase}#assignment`],
+    ["3. Comparison operators", `${operatorsBase}#comparisons`],
+    ["4. Logical operators", `${operatorsBase}#logical`],
+    ["5. Bitwise operators", `${operatorsBase}#bitwise`],
+    ["6. Shift operators", `${operatorsBase}#shifts`],
+    ["7. Increment and decrement", `${operatorsBase}#increment`],
+    ["8. Operator precedence and associativity", `${operatorsBase}#expressions`],
+    ["9. Implicit and explicit conversions", `${operatorsBase}#conversions`],
+    ["10. Integer promotions", `${operatorsBase}#promotions`],
+    ["11. Signed and unsigned arithmetic", `${operatorsBase}#signed-unsigned`],
+    ["12. Overflow and undefined behavior", `${operatorsBase}#overflow`],
+    ["13. Conditional operator", `${operatorsBase}#conditional`],
+    ["14. Three-way comparison operator (<=>)", `${operatorsBase}#comparisons`],
+    ["Chapter 05 — Control Flow", `${controlBase}#overview`],
+    ["1. if, else if, else", `${controlBase}#if-else`],
+    ["2. Nested conditions", `${controlBase}#nested`],
+    ["3. switch statements", `${controlBase}#switch`],
+    ["4. break and continue", `${controlBase}#jumps`],
+    ["5. while loops", `${controlBase}#while`],
+    ["6. do-while loops", `${controlBase}#do-while`],
+    ["7. for loops", `${controlBase}#for`],
+    ["8. Range-based for", `${controlBase}#range-for`],
+    ["9. Nested loops", `${controlBase}#nested-loops`],
+    ["10. Scope and lifetime in control statements", `${controlBase}#scope`],
+    ["11. if constexpr", `${controlBase}#if-constexpr`],
+    ["12. if and switch with initializer (C++17)", `${controlBase}#init-statements`],
     ["Chapter 17 — Compilation and Program Architecture", `${lessonBase}#toolchain`],
     ["1. Preprocessor directives", `${lessonBase}#pipeline`],
     ["7. Translation units", `${lessonBase}#translation-unit`],
