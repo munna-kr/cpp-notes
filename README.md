@@ -2,7 +2,7 @@
 
 An interactive, static **C++23** tutorial, learning notes, and practice website built with vanilla HTML5, CSS3, and JavaScript. Designed for **GCC on Ubuntu**, progressing from foundational language mechanics to advanced systems programming, data structures & algorithms, and real-world projects.
 
-**Live Site:** https://munna-kr.github.io/C-/
+**Live Site:** https://munna-kr.github.io/cpp-notes
 
 ---
 
